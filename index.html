@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bens Helden-App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bens App">
+<meta name="theme-color" content="#14123a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: poppiges Comic-Action-Game für einen 10-Jährigen, cool statt niedlich
+   IDEA   Game-Lobby + Comic-Panels: dicke Outlines, harte Schatten, schräge Buttons, Loot-Momente
+   PICTURE Kinderzimmer, Nebelstraße, leere Schule, Karten für Schule/Zuhause/Innenstadt
+   COLOUR Elektroblau #1d5cff -> Cyan, Knallgelb #ffd400, Pink #ff3d8b, Lime #a6ff2e, Tinte #14123a
+   TYPE   Lilita One (Titel, Buttons) + Nunito 800 (Text)
+   LAYOUT Hochformat: Top-Bar, Story-Panel ca. 2/3, Menü unten, Sheets von unten */
+:root{color-scheme:light;--ink:#14123a;--soft:#4b4a75;--blue:#1d5cff;--cyan:#22d3ff;--yel:#ffd400;--pink:#ff3d8b;--lime:#a6ff2e;--purp:#8a3dff;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0d1a5c;color:var(--ink);font:800 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.lil{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.01em}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.phone{position:relative;height:100%;max-width:440px;margin:0 auto;overflow:hidden;background:var(--blue)}
+.pages{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s}
+.scene.off{opacity:0}
+.night{position:absolute;inset:0;pointer-events:none;background:#05040f;opacity:0;transition:opacity 1.2s}
+.fog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s,backdrop-filter 1.4s,-webkit-backdrop-filter 1.4s;background:radial-gradient(ellipse at 50% 60%,rgba(244,247,250,.9) 0,rgba(223,230,238,.85) 45%,rgba(201,211,222,.9) 100%)}
+.fog2{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity 1.4s;background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.75),transparent 60%),radial-gradient(ellipse at 75% 70%,rgba(230,236,243,.8),transparent 55%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;font-family:"Lilita One";font-size:20px;color:var(--ink);background:var(--yel);border:3px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink);transform:skewX(-8deg);cursor:pointer}
+.btn>*{transform:skewX(8deg)}
+.btn:active{transform:skewX(-8deg) translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:var(--cyan)}
+.btn.grey{background:#e3e5ef}
+.btn:disabled{opacity:.5}
+.spin{animation:spin 18s linear infinite;transform-origin:200px 150px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes shk{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+</style>
+<div class="phone" id="phone">
+<div class="pages" id="pages">
+
+<style>
+.start{display:grid;grid-template-rows:auto 1fr auto;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));text-align:center}
+.start h1{position:relative;font-size:clamp(44px,13vw,58px);color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink);transform:rotate(-3deg)}
+.start h1 span{display:block;color:var(--yel)}
+.start .sub{position:relative;margin-top:14px;display:inline-block;background:var(--pink);color:#fff;border:3px solid var(--ink);padding:4px 12px;border-radius:8px;transform:rotate(2deg);font-size:15px;justify-self:center}
+.hero{position:relative;align-self:end;justify-self:center;width:min(300px,78%)}
+.starttag{position:relative;color:#fff;font-size:13px;margin-top:12px}
+</style>
+<section class="page start" id="pStart" aria-label="Startseite">
+  <svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#schoolArt"/></svg>
+  <div>
+    <h1>Ben<span>und der verschwundene Freund</span></h1>
+    <div class="sub">Kapitel 1 · Der Nebel</div>
+  </div>
+  <svg class="hero float" viewBox="0 0 200 260" aria-label="Ben, der Held"><use href="#benFull"/></svg>
+  <div style="position:relative">
+    <button class="btn" id="goMain"><span>Los geht's ➜</span></button>
+    <div class="starttag">oder nach links wischen</div>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.top{position:relative;display:flex;align-items:center;gap:10px}
+.me{flex:none;width:52px;height:52px;border-radius:12px;border:3px solid var(--ink);overflow:hidden;box-shadow:0 4px 0 var(--ink)}
+.me svg{width:100%;height:100%}
+.lvl{flex:1;display:grid;gap:4px}
+.lvl .lil{color:#fff;font-size:22px;-webkit-text-stroke:1px var(--ink);text-shadow:0 3px 0 var(--ink)}
+.xp{height:14px;border:3px solid var(--ink);border-radius:8px;background:#0d1a5c;overflow:hidden}
+.xp span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--yel));transition:width .5s}
+.gemc{display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;font-family:"Lilita One";font-size:18px;border:2px solid var(--cyan)}
+.story{position:relative;display:flex;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--ink);color:#fff}
+.shead h3{font-size:19px;color:var(--yel)}
+.readall{flex:none;display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;border-radius:8px;min-height:40px;background:#2a2766}
+.readall[aria-pressed=true]{background:var(--pink)}
+.pinbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--yel);border-bottom:3px solid var(--ink);font-size:14px;text-align:left;width:100%}
+.pinbar[hidden]{display:none}
+.pinbar b{font-family:"Lilita One";font-weight:400;font-size:16px;display:block}
+.pinbar .go{margin-left:auto;flex:none;font-family:"Lilita One";background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px}
+.actbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--pink);color:#fff;border-bottom:3px solid var(--ink);font-size:14px;width:100%;text-align:left}
+.actbar[hidden]{display:none}
+.actbar b{font-family:"Lilita One";font-weight:400;font-size:16px}
+.actbar .go{margin-left:auto;flex:none;font-family:"Lilita One";background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px}
+.feed{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain;background:radial-gradient(circle at 1px 1px,#e7ebff 1.5px,transparent 0) 0 0/14px 14px}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+.ava{flex:none;width:52px;height:52px;border-radius:12px;border:3px solid var(--ink);overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.ava svg{width:100%;height:100%;display:block}
+.bub{position:relative;flex:1;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 44px 10px 12px;box-shadow:0 4px 0 var(--ink)}
+.bub::before{content:"";position:absolute;left:-11px;top:14px;border:8px solid transparent;border-right:10px solid var(--ink)}
+.bub::after{content:"";position:absolute;left:-6px;top:17px;border:5px solid transparent;border-right:7px solid #fff}
+.who{display:inline-block;font-family:"Lilita One";font-size:15px;color:#fff;background:var(--c);padding:1px 8px;border-radius:6px;border:2px solid var(--ink);transform:rotate(-2deg)}
+.bub p{margin:4px 0 0;font-size:17px}
+.say{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#eef1ff;border:2px solid var(--ink)}
+.say.on{background:var(--pink);color:#fff}
+.fairy .bub{background:#fff6cf;border-color:#8a6a00;box-shadow:0 4px 0 #8a6a00}
+.fairy .bub::after{border-right-color:#fff6cf}
+.fairy .bub p{font-style:italic}
+.act{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 5px 0 var(--ink);padding:14px;display:grid;gap:12px;justify-items:center;text-align:center;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+.act p{margin:0;font-size:17px}
+.act.done{display:flex;text-align:left;gap:10px;padding:8px 12px;box-shadow:none;border-width:2px;background:#f1f3fb;color:var(--soft);font-size:15px}
+.ok{flex:none;width:24px;height:24px;border-radius:6px;background:var(--lime);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.shake{animation:shk .25s linear infinite}
+.cupbtn,.chest,.lampbtn{padding:0;border-radius:14px}
+.chk{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:3px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.chk i{width:22px;height:22px;border:3px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-style:normal}
+.chk[aria-pressed=true]{background:var(--lime)}
+.chk[aria-pressed=true] i::after{content:"✓"}
+.flupp{font-family:"Lilita One";font-size:54px;color:var(--yel);-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink);transform:rotate(-6deg);animation:pop .4s}
+.zzz{font-family:"Lilita One";font-size:40px;color:#8f8cd9;animation:fl 2s ease-in-out infinite}
+.chest .lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:40px 62px}
+.chest.open .lid{transform:rotate(-28deg) translateY(-10px)}
+.glow{animation:gl 1.6s ease-in-out infinite}
+@keyframes gl{50%{opacity:.4}}
+.note{width:100%;background:#fffbe9;border:2px solid #c9b88a;border-radius:4px;padding:16px 12px;transform:rotate(-1.5deg);box-shadow:0 4px 10px rgba(0,0,0,.15);font-family:"Lilita One";font-size:22px;line-height:1.2}
+.morse{display:block;margin-top:12px;font-family:Nunito;font-weight:900;font-size:34px;letter-spacing:.12em;white-space:nowrap}
+.inrow{display:flex;gap:10px;width:100%}
+.inrow input{flex:1;min-height:48px;font-size:20px;border:3px solid var(--ink);border-radius:10px;padding:0 12px;background:#fff}
+.inrow .btn{font-size:18px;padding:0 14px}
+.bad{animation:shk .2s 2;border-color:var(--pink)!important}
+.hint{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:10px;background:#fff3b0;border:2px solid var(--ink);font-size:15px;animation:pop .35s}
+.hint svg{flex:none}
+.loot{display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(90deg,var(--purp),var(--blue));color:#fff;box-shadow:0 4px 0 var(--ink);text-align:left;animation:pop .4s}
+.loot .lil{font-size:18px}
+.loot small{display:block;font-size:13px;color:#dfe4ff}
+.tbc{font-size:13px;color:var(--soft)}
+.nextwrap{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-top:4px}
+.nextwrap[hidden]{display:none}
+.eyes{position:absolute;inset:0;z-index:30;display:none;cursor:pointer}
+.eyes.on{display:block}
+.eyes .l{position:absolute;left:0;right:0;height:51%;background:#05040f;transition:height .6s}
+.eyes .t{top:0;border-radius:0 0 50% 50%/0 0 30% 30%}
+.eyes .b{bottom:0;border-radius:50% 50% 0 0/30% 30% 0 0}
+.eyes.s1 .l{height:28%}
+.eyes span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-family:"Lilita One";font-size:22px;z-index:2}
+</style>
+<section class="page main" id="pMain" aria-label="Hauptbildschirm">
+  <svg class="scene" id="scSchool" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#schoolArt"/></svg>
+  <svg class="scene" id="scBed" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#bedArt"/></svg>
+  <svg class="scene off" id="scCity" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#cityArt"/></svg>
+  <div class="night" id="night"></div>
+  <div class="fog" id="fog"></div>
+  <div class="top">
+    <div class="me"><svg viewBox="0 0 100 100"><use href="#benHead"/></svg></div>
+    <div class="lvl"><span class="lil" id="lvlTxt">Ben · Prolog</span><div class="xp" title="Fortschritt"><span id="xp"></span></div></div>
+    <div class="gemc" title="Fragmente"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M9 1 17 8 9 19 1 8Z" fill="var(--cyan)" stroke="#fff" stroke-width="1.5"/></svg><span id="pillCount">0/8</span></div>
+  </div>
+  <div class="story">
+    <div class="shead">
+      <h3 id="storyTitle">Prolog</h3>
+      <button class="readall" id="readAll" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="readTxt">Vorlesen: aus</span>
+      </button>
+    </div>
+    <button class="actbar" id="actBar" hidden></button>
+    <button class="pinbar" id="pinBar" hidden><span><b>Dauer-Mission: Weihnachtsmarkt</b>Selfie mit Lara auf dem Weihnachtsmarkt</span><span class="go">Code</span></button>
+    <div class="feed" id="feed">
+      <div id="flow" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="nextwrap" id="nextWrap" hidden><button class="btn" id="nextBtn"><span>Weiter ➜</span></button></div>
+    </div>
+  </div>
+
+<style>
+.menu{position:relative;display:grid;gap:10px}
+.chap{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px;border-radius:14px;background:var(--ink);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 #070623;min-height:60px}
+.chap .n{flex:none;width:44px;height:44px;border-radius:10px;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-family:"Lilita One";font-size:22px;border:3px solid #fff;transform:rotate(-4deg)}
+.chap b{display:block;font-family:"Lilita One";font-weight:400;font-size:19px;line-height:1.1}
+.chap small{color:#c7c9ff;font-size:14px}
+.chap .arr{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border-radius:12px;border:3px solid var(--ink);font-family:"Lilita One";font-size:17px;color:#fff;-webkit-text-stroke:.5px var(--ink);min-height:78px;box-shadow:0 5px 0 var(--ink);transform:skewX(-6deg)}
+.tile>*{transform:skewX(6deg)}
+.tile:active{transform:skewX(-6deg) translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.t1{background:linear-gradient(var(--lime),#4cc21e)}
+.t2{background:linear-gradient(#b77bff,var(--purp))}
+.t3{background:linear-gradient(#ff7ab0,var(--pink))}
+</style>
+  <nav class="menu" aria-label="Menü">
+    <button class="chap" data-open="chapters">
+      <span class="n" id="chapN">P</span>
+      <span><b id="chapT">Prolog: Montagmorgen</b><small id="chapSub">Gerade dabei</small></span>
+      <svg class="arr" width="12" height="18" viewBox="0 0 12 18"><path d="m2 2 7 7-7 7" fill="none" stroke="var(--yel)" stroke-width="3.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="tiles">
+      <button class="tile t1" data-open="map"><svg width="34" height="30" viewBox="0 0 30 28"><path d="M2 5 10 2l10 4 8-3v20l-8 3-10-4-8 3z" fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 2v20M20 6v20" stroke="var(--ink)" stroke-width="2"/><path d="M13 10l4 4m0-4-4 4" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round"/></svg><span>Karte</span></button>
+      <button class="tile t2" data-open="frags"><svg width="30" height="30" viewBox="0 0 28 28"><path d="M14 2 26 12 14 26 2 12Z" fill="var(--cyan)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 2 2 12h12Z" fill="#fff"/></svg><span>Fragmente</span></button>
+      <button class="tile t3" data-open="chapters"><svg width="30" height="30" viewBox="0 0 28 28"><rect x="4" y="3" width="20" height="22" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/><path d="M9 9h10M9 14h10M9 19h6" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg><span>Kapitel</span></button>
+    </div>
+  </nav>
+  <div class="fog2" id="fog2"></div>
+  <div class="eyes" id="eyes" role="button" aria-label="Augen aufmachen"><div class="l t"></div><div class="l b"></div><span id="eyeTxt">Tippen, um die Augen aufzumachen</span></div>
+</section>
+</div>
+
+<style>
+.scrim{position:absolute;inset:0;background:rgba(13,10,50,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:90%;overflow-y:auto;background:#fff;border-top:4px solid var(--ink);border-radius:22px 22px 0 0;padding:10px 16px max(22px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.25,1.1)}
+.sheet.on{transform:none}
+.grab{width:48px;height:6px;border-radius:9px;background:var(--ink);opacity:.25;margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sh h2{font-size:28px;transform:rotate(-2deg)}
+.x{flex:none;width:44px;height:44px;border-radius:10px;background:var(--pink);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:22px;box-shadow:0 3px 0 var(--ink)}
+.small{color:var(--soft);font-size:14px;margin:10px 0 0}
+.mapfig{position:relative;aspect-ratio:36/32;border-radius:14px;overflow:hidden;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.mapfig svg{position:absolute;inset:0;width:100%;height:100%}
+.room,.place{cursor:pointer}
+.maprow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.maprow .btn{font-size:17px;min-height:46px;padding:0 14px}
+.here{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
+.mbody{display:grid;gap:14px}
+.mbody>p{margin:0;font-size:17px}
+.mtag{display:inline-block;font-size:13px;background:#eef0f7;border:2px solid #d3d6e6;border-radius:8px;padding:2px 8px;color:var(--soft);justify-self:start}
+.qnum{font-family:"Lilita One";font-size:15px;color:var(--soft)}
+.qbox{background:#f3f5fb;border:3px solid var(--ink);border-radius:12px;padding:14px;font-size:18px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:20px;font-variant-numeric:tabular-nums}
+.task b{font-family:"Lilita One";font-weight:400;color:var(--purp);font-size:22px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mb{min-height:54px;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 4px 0 var(--ink);font-size:17px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;transition:opacity .3s,transform .3s}
+.mb.en{background:#e8efff}
+.mb.sel{background:var(--yel);transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.mb.right{background:var(--lime);opacity:.25;pointer-events:none}
+.mb.wrong{background:var(--pink);color:#fff;animation:shk .2s 2}
+.pages-ind{display:flex;gap:6px;justify-content:center}
+.pages-ind i{width:28px;height:8px;border-radius:4px;background:#d8dbe8;border:2px solid var(--ink)}
+.pages-ind i.on{background:var(--yel)}
+.pages-ind i.ok{background:var(--lime)}
+.ocards{display:grid;gap:10px}
+.oc{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 4px 0 var(--ink);text-align:left;font-size:17px}
+.oc .num{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#eef0f7;border:2px solid var(--ink);font-family:"Lilita One";font-size:18px}
+.oc.on{background:var(--lime)}
+.oc.on .num{background:#fff}
+.oc.wrong{background:var(--pink);color:#fff;animation:shk .2s 2}
+.codecard{display:grid;gap:10px;padding:14px;border:3px dashed var(--ink);border-radius:14px;background:#fff8d6}
+.codecard b{font-family:"Lilita One";font-weight:400;font-size:20px}
+.lockicon{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--soft)}
+.pz-info{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.pz-wrap{display:grid;place-items:center}
+.pz{position:relative;width:min(100%,330px);aspect-ratio:1;background:var(--ink);border:4px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 #070623;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}
+.cell{position:relative;border-radius:8px;overflow:hidden;background:#2a2766;padding:0}
+.cell svg{display:block;width:100%;height:100%}
+.cell.empty{background:#0d0b2e}
+.cell.locked{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#2a2766 0 10px,#232060 10px 20px);color:#8f8cd9;font-family:"Lilita One";font-size:34px}
+.cell.movable{cursor:pointer}
+.cell.movable::after{content:"";position:absolute;inset:0;border:3px solid var(--yel);border-radius:8px;opacity:.7}
+.cell.flip{animation:flip .6s}
+@keyframes flip{from{transform:rotateY(90deg)}}
+.pz-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pz-bar>span:last-child{display:flex;gap:10px;flex-wrap:wrap}
+.pz-bar .btn{font-size:16px;min-height:44px;padding:0 14px}
+.tileimg{width:100%;height:100%;background-size:300% 300%;background-repeat:no-repeat}
+.reward{margin-top:14px;padding:14px;border-radius:12px;background:var(--yel);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:15px}
+.reward b{font-family:"Lilita One";font-weight:400;font-size:21px;display:block}
+.win{margin-top:16px;text-align:center;display:grid;gap:12px;justify-items:center}
+.win[hidden],.reward[hidden]{display:none}
+.wt{font-size:40px;color:var(--yel);-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink);transform:rotate(-3deg)}
+.voucher{width:100%;padding:16px;border:3px dashed var(--ink);border-radius:14px;background:linear-gradient(135deg,var(--lime),#4cc21e);box-shadow:0 5px 0 var(--ink);display:grid;gap:2px}
+.voucher .lil{font-size:16px}
+.voucher b{font-family:"Lilita One";font-weight:400;font-size:28px;color:#fff;-webkit-text-stroke:1px var(--ink)}
+.voucher small{font-size:14px}
+.papalink{margin-top:18px;width:100%;padding:10px;border:2px dashed #b9bdd0;border-radius:12px;color:var(--soft);font-size:14px}
+.ptools{display:grid;gap:10px}
+.ptools .btn{font-size:16px;min-height:46px;cursor:pointer}
+.codes{width:100%;border-collapse:collapse;font-size:15px}
+.codes td{padding:6px 4px;border-bottom:1px solid #e3e5ef}
+.codes td:last-child{text-align:right;font-family:"Lilita One";font-size:18px;white-space:nowrap}
+.clist{display:grid;gap:12px}
+.cc{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:3px solid var(--ink);text-align:left;width:100%;box-shadow:0 5px 0 var(--ink);background:#fff}
+.cc.cur{background:linear-gradient(90deg,#fff6c2,#fff)}
+.cc.fin{background:#e9ffd6}
+.cc.lock{background:#e3e5ef;color:#6a6d88}
+.cc .n{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-family:"Lilita One";font-size:22px;color:var(--ink);background:var(--yel);border:3px solid var(--ink)}
+.cc.lock .n{background:#b9bdd0}
+.cc b{display:block;font-family:"Lilita One";font-weight:400;font-size:19px}
+.cc small{font-size:14px}
+.trap{display:grid;gap:14px;justify-items:center;text-align:center}
+.trap p{margin:0;font-size:18px}
+.lobby{width:100%;background:#14123a;color:#fff;border-radius:12px;padding:12px;display:grid;gap:6px;text-align:left;font-size:15px}
+.lobby div{display:flex;justify-content:space-between}
+.lobby .off{color:#ff7ab0}
+.lock{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 35%,#3a2bb0,#14123a 70%)}
+.lock.on{display:flex}
+.lock h2{font-size:34px;color:var(--yel);-webkit-text-stroke:1.5px var(--ink);text-shadow:0 4px 0 #000;transform:rotate(-2deg)}
+.lock .cd{font-family:"Lilita One";font-size:clamp(46px,15vw,64px);color:var(--lime);-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lock p{margin:0;max-width:300px;font-size:16px;color:#dcdcff}
+.lock .pc{display:flex;gap:8px;margin-top:10px}
+.lock .pc input{width:120px;min-height:44px;font-size:18px;text-align:center;border:3px solid var(--ink);border-radius:10px;color:var(--ink)}
+.lock .pc .btn{font-size:15px;min-height:44px;padding:0 12px}
+.lock small{font-size:13px;color:#a9a8e0}
+.toast{position:absolute;left:50%;bottom:24px;z-index:70;transform:translate(-50%,40px) rotate(-1deg);opacity:0;background:var(--yel);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:10px 16px;border-radius:10px;font-size:15px;transition:.25s;pointer-events:none;width:max-content;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
+</style>
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="map" role="dialog" aria-label="Karte">
+  <div class="grab"></div>
+  <div class="sh"><h2 id="mapTitle">Karte</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <div class="mapfig"><svg id="mapSvg" viewBox="0 0 360 320" aria-label="Karte"></svg></div>
+  <div class="maprow" id="mapRow"></div>
+  <p class="small" id="mapNote"></p>
+</section>
+
+<section class="sheet" id="ms" role="dialog" aria-label="Mission">
+  <div class="grab"></div>
+  <div class="sh"><h2 id="msTitle">Mission</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <div class="mbody" id="msBody"></div>
+</section>
+
+<section class="sheet" id="frags" role="dialog" aria-label="Fragmente">
+  <div class="grab"></div>
+  <div class="sh"><h2>Fragmente</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <p class="pz-info" id="pzInfo"></p>
+  <div class="pz-wrap"><div class="pz" id="pz" aria-label="Schiebepuzzle"></div></div>
+  <div class="pz-bar"><span id="pzMoves"></span><span id="pzBtns"></span></div>
+  <div class="reward" id="reward"><b>8 Fragmente = Belohnungs-Puzzle!</b>Jedes Fragment dreht ein Puzzleteil um. Sind alle 8 da und ist das Kinderzimmer-Rätsel gelöst, schiebt Ben das Bild zusammen und bekommt den Gutschein für Fortnite-Münzen.</div>
+  <div class="win" id="win" hidden>
+    <div class="lil wt">Geschafft!</div>
+    <div class="voucher"><span class="lil">Gutschein</span><b>Fortnite-Münzen</b><small>Zeig das Papa zum Einlösen</small></div>
+  </div>
+  <button class="papalink" data-open="papa">Papa-Bereich</button>
+</section>
+
+<section class="sheet" id="papa" role="dialog" aria-label="Papa-Bereich">
+  <div class="grab"></div>
+  <div class="sh"><h2>Papa-Bereich</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <div id="papaGate" class="mbody"><p>Nur für Papa. Bitte Papa-Code eingeben.</p><div class="inrow"><input id="papaIn" type="password" inputmode="numeric" aria-label="Papa-Code"><button class="btn" id="papaGo"><span>Öffnen</span></button></div></div>
+  <div id="papaTools" class="ptools" hidden>
+    <table class="codes"><tbody id="codeList"></tbody></table>
+    <label class="btn alt" for="pzFile"><span>Puzzle-Bild wählen</span></label>
+    <input type="file" id="pzFile" accept="image/*" hidden>
+    <button class="btn grey" id="pzReset"><span>Standard-Puzzlebild</span></button>
+    <button class="btn grey" id="enShow"><span>Englisch-Wörter anzeigen: aus</span></button>
+    <button class="btn grey" id="unlockNow"><span>Sperre sofort aufheben</span></button>
+    <button class="btn grey" id="demoAll"><span>Test: alle Fragmente + Kinderzimmer</span></button>
+    <button class="btn grey" id="skipProlog"><span>Test: Prolog überspringen</span></button>
+    <button class="btn grey" id="restart"><span>Spiel komplett neu starten</span></button>
+  </div>
+</section>
+
+<section class="sheet" id="chapters" role="dialog" aria-label="Kapitel">
+  <div class="grab"></div>
+  <div class="sh"><h2>Kapitel</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <div class="clist" id="clist"></div>
+  <p class="small">Neue Kapitel kommen dazu, während Ben spielt.</p>
+</section>
+
+<section class="sheet" id="sw" role="dialog" aria-label="Wohnzimmer">
+  <div class="grab"></div>
+  <div class="sh"><h2>Wohnzimmer</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
+  <div class="trap" id="swBody"></div>
+</section>
+
+<div class="lock" id="lock" role="alert">
+  <svg width="200" height="113" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg>
+  <h2>Ben zockt …</h2>
+  <div class="cd" id="cd">18:00:00</div>
+  <p>Alleine. Ohne Freunde. Die Mission ist so lange gesperrt. Jan muss warten!</p>
+  <div class="pc"><input id="pcIn" type="password" inputmode="numeric" placeholder="Papa-Code" aria-label="Papa-Code"><button class="btn alt" id="pcBtn"><span>Freigeben</span></button></div>
+  <small>Nur Papa kann die Sperre früher aufheben.</small>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1238c9"/><stop offset=".5" stop-color="#1d8cff"/><stop offset="1" stop-color="#5fe3ff"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e2452b"/></linearGradient>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a8f"/><stop offset="1" stop-color="#ff9e6b"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#7ff0ff" stop-opacity=".6"/><stop offset="1" stop-color="#22d3ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffd400" stop-opacity=".55"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient>
+    <g id="rays"><g fill="#fff">
+      <path d="M200 150 160 -200H240Z"/><path d="M200 150 430 -80 470 0Z"/><path d="M200 150 560 230 540 300Z"/><path d="M200 150 -60 -40 -100 40Z"/><path d="M200 150 -140 260 -120 330Z"/><path d="M200 150 340 -200 400 -170Z"/><path d="M200 150 40 -210 0 -180Z"/>
+    </g></g>
+    <g id="win"><rect width="34" height="38" rx="3" fill="#ffe66b" stroke="#14123a" stroke-width="3"/><path d="M17 0v38M0 19h34" stroke="#14123a" stroke-width="2.5"/><path d="M4 4l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="tree"><rect x="-7" y="0" width="14" height="60" fill="#6b3a1e" stroke="#14123a" stroke-width="3"/><path d="M0 -70 44 10H-44Z" fill="#2fb54a" stroke="#14123a" stroke-width="3" stroke-linejoin="round"/><path d="M0 -100 34 -30H-34Z" fill="#46d65e" stroke="#14123a" stroke-width="3" stroke-linejoin="round"/></g>
+    <g id="schoolArt">
+      <rect width="400" height="800" fill="url(#sky)"/>
+      <g class="spin" opacity=".14"><use href="#rays"/></g>
+      <circle cx="200" cy="150" r="90" fill="url(#glow)"/>
+      <path d="M0 520 Q120 480 210 500 T400 480 V800H0Z" fill="#33c04a" stroke="#14123a" stroke-width="4"/>
+      <rect x="54" y="380" width="292" height="210" fill="url(#wall)" stroke="#14123a" stroke-width="4"/>
+      <path d="M36 386 200 300 364 386Z" fill="#8a3dff" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M60 380 200 308 200 322 80 384Z" fill="#b07bff"/>
+      <rect x="140" y="396" width="120" height="30" rx="6" fill="#ffd400" stroke="#14123a" stroke-width="3" transform="rotate(-3 200 411)"/>
+      <text x="200" y="418" text-anchor="middle" font-family="Lilita One" font-size="20" fill="#14123a" transform="rotate(-3 200 411)">SCHULE</text>
+      <use href="#win" x="76" y="440"/><use href="#win" x="126" y="440"/><use href="#win" x="240" y="440"/><use href="#win" x="290" y="440"/>
+      <use href="#win" x="76" y="500"/><use href="#win" x="290" y="500"/>
+      <path d="M170 590V522Q200 494 230 522V590Z" fill="#14123a"/><path d="M178 590V528Q200 508 222 528V590Z" fill="#2a2766"/>
+      <path d="M0 590H400V800H0Z" fill="#9aa0bd" stroke="#14123a" stroke-width="4"/>
+      <rect x="250" y="640" width="110" height="44" rx="4" fill="#1d5cff" stroke="#14123a" stroke-width="4"/><path d="M305 640v44M250 662h110" stroke="#fff" stroke-width="2.5"/>
+      <rect x="262" y="684" width="8" height="26" fill="#14123a"/><rect x="340" y="684" width="8" height="26" fill="#14123a"/>
+      <use href="#tree" x="26" y="540"/><use href="#tree" x="378" y="530"/>
+    </g>
+    <g id="bedArt">
+      <rect width="400" height="800" fill="#2b2160"/>
+      <rect y="560" width="400" height="240" fill="#3b2f7a" stroke="#14123a" stroke-width="4"/>
+      <path d="M0 640 400 610M0 720 400 690" stroke="#14123a" stroke-width="3" opacity=".4"/>
+      <rect x="120" y="140" width="170" height="190" rx="8" fill="url(#dawn)" stroke="#14123a" stroke-width="6"/>
+      <path d="M205 140v190M120 235h170" stroke="#14123a" stroke-width="6"/>
+      <circle cx="250" cy="300" r="22" fill="#ffd27a" opacity=".8"/>
+      <rect x="20" y="180" width="70" height="96" rx="4" fill="#ff3d8b" stroke="#14123a" stroke-width="4" transform="rotate(-5 55 228)"/>
+      <path d="M58 196 44 232h14l-8 30 24-40H60l8-26Z" fill="#ffd400" stroke="#14123a" stroke-width="3" transform="rotate(-5 55 228)"/>
+      <rect x="318" y="170" width="64" height="64" rx="4" fill="#a6ff2e" stroke="#14123a" stroke-width="4" transform="rotate(4 350 202)"/>
+      <circle cx="350" cy="202" r="16" fill="#14123a" transform="rotate(4 350 202)"/>
+      <circle cx="350" cy="430" r="120" fill="url(#lamp)"/>
+      <rect x="330" y="470" width="44" height="90" fill="#6b3a1e" stroke="#14123a" stroke-width="4"/>
+      <path d="M352 470V420" stroke="#14123a" stroke-width="5"/><path d="M330 425 374 425 364 395 340 395Z" fill="#ffd400" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="20" y="470" width="300" height="110" rx="10" fill="#8a3dff" stroke="#14123a" stroke-width="5"/>
+      <rect x="30" y="440" width="90" height="50" rx="20" fill="#fff" stroke="#14123a" stroke-width="5"/>
+      <path d="M110 470Q200 445 320 470V560H110Z" fill="#1d5cff" stroke="#14123a" stroke-width="5"/>
+      <path d="M150 480l30 70M200 470l30 85M250 470l30 85" stroke="#22d3ff" stroke-width="8" opacity=".7"/>
+      <rect x="20" y="575" width="16" height="40" fill="#14123a"/><rect x="304" y="575" width="16" height="40" fill="#14123a"/>
+    </g>
+    <g id="benHead">
+      <rect width="100" height="100" fill="url(#sky)"/>
+      <path d="M14 100Q14 70 50 68Q86 70 86 100Z" fill="#ff3d8b" stroke="#14123a" stroke-width="4"/>
+      <path d="M40 70 50 84 60 70" fill="none" stroke="#14123a" stroke-width="3"/>
+      <rect x="44" y="58" width="12" height="12" fill="#e9a77a" stroke="#14123a" stroke-width="3"/>
+      <path d="M26 40Q26 14 50 14Q74 14 74 40Q74 64 50 64Q26 64 26 40Z" fill="#f4b88a" stroke="#14123a" stroke-width="4"/>
+      <path d="M22 32Q24 6 52 8Q76 8 78 30L90 32Q92 38 80 38H22Z" fill="#14123a"/>
+      <path d="M30 30Q34 14 52 13Q70 13 72 30Z" fill="#1d5cff"/>
+      <path d="M36 44l8 1M58 45l8-1" stroke="#14123a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="41" cy="49" r="3" fill="#14123a"/><circle cx="61" cy="49" r="3" fill="#14123a"/>
+      <path d="M44 56Q52 60 60 55" fill="none" stroke="#14123a" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="benFull">
+      <ellipse cx="100" cy="250" rx="62" ry="9" fill="rgba(20,18,58,.35)"/>
+      <path d="M74 170 66 244H92L100 190 108 244H134L126 170Z" fill="#2a2766" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M62 244H96V254H58Q58 244 62 244ZM104 244H138Q142 244 142 254H104Z" fill="#a6ff2e" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M140 110 166 70 176 78 156 122Z" fill="#ff3d8b" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="172" cy="70" r="11" fill="#f4b88a" stroke="#14123a" stroke-width="4"/>
+      <path d="M52 112 34 156 46 162 62 124Z" fill="#ff3d8b" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="38" cy="162" r="10" fill="#f4b88a" stroke="#14123a" stroke-width="4"/>
+      <path d="M60 104Q100 88 140 104L132 176H68Z" fill="#ff3d8b" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M86 140H114" stroke="#14123a" stroke-width="3"/><path d="M92 112 100 128 108 112" fill="none" stroke="#14123a" stroke-width="3"/>
+      <path d="M60 104 70 176" stroke="#ffd400" stroke-width="6"/>
+      <g transform="translate(50 12)"><use href="#benHead"/></g>
+    </g>
+    <g id="mamaHead">
+      <rect width="100" height="100" fill="#ff9ec4"/>
+      <circle cx="50" cy="14" r="13" fill="#7a3f1d" stroke="#14123a" stroke-width="4"/>
+      <path d="M12 100Q14 68 50 66Q86 68 88 100Z" fill="#2fb54a" stroke="#14123a" stroke-width="4"/>
+      <path d="M24 44Q22 18 50 18Q78 18 76 44L80 64H20Z" fill="#7a3f1d" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M30 42Q30 22 50 22Q70 22 70 42Q70 64 50 64Q30 64 30 42Z" fill="#f4c7a0" stroke="#14123a" stroke-width="4"/>
+      <path d="M32 34Q42 24 58 28Q66 30 70 38Q60 30 32 34Z" fill="#7a3f1d"/>
+      <circle cx="42" cy="44" r="3" fill="#14123a"/><circle cx="58" cy="44" r="3" fill="#14123a"/>
+      <path d="M43 54Q50 59 57 54" fill="none" stroke="#14123a" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="erzHead">
+      <rect width="100" height="100" fill="#14123a"/>
+      <g opacity=".3"><use href="#rays" transform="translate(-150 -100)"/></g>
+      <path d="M50 16 76 44 50 86 24 44Z" fill="#22d3ff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 16 24 44H50Z" fill="#fff"/>
+    </g>
+    <g id="fairyHead">
+      <rect width="100" height="100" fill="#ffd400"/>
+      <path d="M18 70 26 34 40 52 50 26 60 52 74 34 82 70Z" fill="#ff8a00" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="18" y="68" width="64" height="12" rx="3" fill="#ff8a00" stroke="#14123a" stroke-width="4"/>
+      <circle cx="50" cy="56" r="6" fill="#ff3d8b" stroke="#14123a" stroke-width="3"/>
+    </g>
+    <g id="console">
+      <ellipse cx="115" cy="122" rx="100" ry="7" fill="rgba(0,0,0,.25)"/>
+      <rect x="8" y="14" width="214" height="100" rx="38" fill="#a6ff2e" stroke="#14123a" stroke-width="5"/>
+      <rect x="56" y="22" width="118" height="84" rx="8" fill="#14123a"/>
+      <rect x="62" y="28" width="106" height="72" rx="4" fill="url(#sky)"/>
+      <path d="M62 84Q100 70 130 80T168 76V100H62Z" fill="#33c04a"/>
+      <path d="M100 52 108 62 100 76 92 62Z" fill="#22d3ff" stroke="#14123a" stroke-width="2.5"/>
+      <circle cx="32" cy="50" r="12" fill="#14123a"/><circle cx="32" cy="50" r="6" fill="#4b4a75"/>
+      <path d="M24 82h16M32 74v16" stroke="#14123a" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="198" cy="44" r="7" fill="#ff3d8b" stroke="#14123a" stroke-width="3"/><circle cx="186" cy="58" r="7" fill="#ffd400" stroke="#14123a" stroke-width="3"/><circle cx="210" cy="58" r="7" fill="#1d5cff" stroke="#14123a" stroke-width="3"/><circle cx="198" cy="72" r="7" fill="#fff" stroke="#14123a" stroke-width="3"/>
+    </g>
+    <g id="prize">
+      <rect width="300" height="300" fill="#ff8a00"/>
+      <g transform="translate(-50 20)" opacity=".35"><use href="#rays"/></g>
+      <circle cx="150" cy="170" r="110" fill="#ffd400" opacity=".55"/>
+      <text x="150" y="58" text-anchor="middle" font-family="Lilita One" font-size="44" fill="#fff" stroke="#14123a" stroke-width="3" paint-order="stroke" transform="rotate(-4 150 50)">BELOHNUNG!</text>
+      <path d="M48 70l10 14M252 70l-10 14M30 120h16M254 120h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M70 160Q70 104 150 104Q230 104 230 160Z" fill="#8a3dff" stroke="#14123a" stroke-width="5"/>
+      <path d="M140 104V160H160V104" fill="#ffd400" stroke="#14123a" stroke-width="4"/>
+      <rect x="70" y="160" width="160" height="96" rx="6" fill="#6b2bd6" stroke="#14123a" stroke-width="5"/>
+      <rect x="140" y="160" width="20" height="96" fill="#ffd400" stroke="#14123a" stroke-width="4"/>
+      <rect x="134" y="176" width="32" height="30" rx="5" fill="#ffd400" stroke="#14123a" stroke-width="4"/><circle cx="150" cy="191" r="5" fill="#14123a"/>
+      <g stroke="#14123a" stroke-width="4"><g id="coin"><ellipse cx="0" cy="0" rx="26" ry="10" fill="#c98d17"/><ellipse cx="0" cy="-6" rx="26" ry="10" fill="#ffd400"/><path d="M0 -13 7 -6 0 1 -7 -6Z" fill="#22d3ff" stroke-width="2.5"/></g></g>
+      <g stroke="#14123a" stroke-width="4"><use href="#coin" x="44" y="262"/><use href="#coin" x="44" y="248"/><use href="#coin" x="44" y="234"/><use href="#coin" x="256" y="262"/><use href="#coin" x="256" y="248"/><use href="#coin" x="110" y="150"/><use href="#coin" x="190" y="150"/><use href="#coin" x="150" y="136"/></g>
+      <path d="M150 86 162 100 150 118 138 100Z" fill="#22d3ff" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M0 280H300V300H0Z" fill="#14123a" opacity=".25"/>
+    </g>
+    <g id="janHead">
+      <rect width="100" height="100" fill="#a6ff2e"/>
+      <path d="M14 100Q14 70 50 68Q86 70 86 100Z" fill="#1d5cff" stroke="#14123a" stroke-width="4"/>
+      <path d="M38 70Q50 80 62 70" fill="none" stroke="#14123a" stroke-width="3"/>
+      <path d="M26 42Q26 16 50 16Q74 16 74 42Q74 64 50 64Q26 64 26 42Z" fill="#e9b48c" stroke="#14123a" stroke-width="4"/>
+      <path d="M22 36 26 12 36 22 44 6 52 20 62 6 66 22 78 14 78 36Q70 24 50 24Q30 24 22 36Z" fill="#ffd400" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="40" cy="44" r="3.5" fill="#14123a"/><circle cx="60" cy="44" r="3.5" fill="#14123a"/>
+      <path d="M40 54Q50 62 60 54" fill="none" stroke="#14123a" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="cityArt">
+      <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14123a"/><stop offset=".6" stop-color="#3a2bb0"/><stop offset="1" stop-color="#8a3dff"/></linearGradient>
+      <rect width="400" height="800" fill="url(#dusk)"/>
+      <g fill="#fff" opacity=".8"><circle cx="40" cy="90" r="2"/><circle cx="120" cy="50" r="1.5"/><circle cx="210" cy="110" r="2"/><circle cx="300" cy="60" r="1.5"/><circle cx="360" cy="130" r="2"/><circle cx="80" cy="180" r="1.5"/></g>
+      <circle cx="320" cy="120" r="34" fill="#fff6cf"/>
+      <g stroke="#14123a" stroke-width="4">
+        <rect x="10" y="320" width="80" height="260" fill="#2a2766"/><rect x="84" y="260" width="70" height="320" fill="#3b2f7a"/><rect x="150" y="300" width="90" height="280" fill="#2a2766"/><rect x="236" y="240" width="70" height="340" fill="#3b2f7a"/><rect x="300" y="330" width="90" height="250" fill="#2a2766"/>
+      </g>
+      <path d="M195 300V230l10-40 10 40v70Z" fill="#4b3fa0" stroke="#14123a" stroke-width="4"/>
+      <g fill="#ffe66b"><rect x="26" y="350" width="14" height="18"/><rect x="58" y="390" width="14" height="18"/><rect x="100" y="290" width="14" height="18"/><rect x="124" y="340" width="14" height="18"/><rect x="170" y="330" width="14" height="18"/><rect x="250" y="270" width="14" height="18"/><rect x="276" y="320" width="14" height="18"/><rect x="320" y="360" width="14" height="18"/><rect x="352" y="400" width="14" height="18"/></g>
+      <path d="M0 580H400V800H0Z" fill="#9aa0bd" stroke="#14123a" stroke-width="4"/>
+      <path d="M0 470Q100 520 200 470T400 470" fill="none" stroke="#14123a" stroke-width="2"/>
+      <g><circle cx="30" cy="488" r="6" fill="#ffd400"/><circle cx="80" cy="500" r="6" fill="#ff3d8b"/><circle cx="130" cy="494" r="6" fill="#22d3ff"/><circle cx="180" cy="476" r="6" fill="#a6ff2e"/><circle cx="230" cy="476" r="6" fill="#ffd400"/><circle cx="280" cy="494" r="6" fill="#ff3d8b"/><circle cx="330" cy="500" r="6" fill="#22d3ff"/><circle cx="380" cy="488" r="6" fill="#a6ff2e"/></g>
+      <g stroke="#14123a" stroke-width="4" stroke-linejoin="round">
+        <path d="M20 560 70 520 120 560Z" fill="#ff3d8b"/><rect x="28" y="560" width="84" height="60" fill="#7a3f1d"/>
+        <path d="M150 560 200 516 250 560Z" fill="#ffd400"/><rect x="158" y="560" width="84" height="60" fill="#7a3f1d"/>
+        <path d="M280 560 330 520 380 560Z" fill="#22d3ff"/><rect x="288" y="560" width="84" height="60" fill="#7a3f1d"/>
+      </g>
+      <path d="M200 380 236 450H164Z M200 420 244 500H156Z" fill="#2fb54a" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/><path d="M200 366 206 378 200 390 194 378Z" fill="#ffd400"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const people={erz:{n:"Erzähler",c:"#14123a",h:"erzHead"},fee:{n:"Erzähler",c:"#8a6a00",h:"fairyHead"},ben:{n:"Ben",c:"#ff3d8b",h:"benHead"},mama:{n:"Mama",c:"#2fb54a",h:"mamaHead"},jan:{n:"Jan",c:"#1d5cff",h:"janHead"}};
+
+/* ================= Papa-Einstellungen ================= */
+const PAPA="2412";                     // Papa-Code: Papa-Bereich & Sperre aufheben
+const CODES={bad:"4817",ku:"2936",th:"7154",xm:"5083"};
+const LOCK_MS=18*60*60*1000;           // Konsolen-Sperre: 18 Stunden
+const CITY_AFTER=4;                    // Innenstadt öffnet nach so vielen Missionen
+
+/* Platzhalter-Inhalte: werden durch Papas echte Schulsachen ersetzt */
+const DE_Q=[
+  {q:"Fast alle Märchen fangen gleich an. Mit welchen drei Wörtern?",a:["es war einmal"]},
+  {q:"Im Märchen „Der Froschkönig“: Was fällt der Königstochter in den Brunnen?",a:["kugel"]},
+  {q:"Im Märchen „Rumpelstilzchen“: Was soll die Müllerstochter aus Stroh spinnen?",a:["gold"]}
+];
+const MA_T=[{t:"7 · 8 − 47",r:9},{t:"144 : 12 − 8",r:4},{t:"(15 + 6) : 3",r:7}];
+const EN_W=[["dog","Hund"],["school","Schule"],["friend","Freund"],["house","Haus"],["apple","Apfel"],["book","Buch"],["water","Wasser"],["tree","Baum"],["red","rot"],["fog","Nebel"]];
+const EN_PER=5;
+const TT=["Tief durchatmen.","Kurz zum Handtuch gehen und Ruhe reinbringen.","Nur an den nächsten Ball denken.","Meinen Plan spielen, nicht den Spielstand."];
+const KZ={q:"Auf Bens Schreibtisch liegt ein Zettel: „Ich habe Tasten, aber kein Schloss. Ich habe eine Leertaste, aber keinen Raum. Was bin ich?“",a:["tastatur","keyboard"]};
+
+/* ================= Prolog ================= */
+const S=[
+ {t:"scene",s:"night"},
+ {t:"say",w:"erz",x:"Sonntagabend. Ben liegt im Bett. Die Konsole ist endlich aus."},
+ {t:"say",w:"ben",x:"Morgen wieder Schule. Ich wünschte, es gäbe nie wieder Schule."},
+ {t:"act",k:"light"},
+ {t:"say",w:"ben",x:"Chrrr … Zzz … Chrrr …"},
+ {t:"scene",s:"bed"},
+ {t:"say",w:"fee",x:"Es war einmal ein kleiner Prinz."},
+ {t:"say",w:"fee",x:"Zehn Jahre war er alt, aber er war der stärkste Krieger im ganzen Königreich."},
+ {t:"say",w:"fee",x:"Meine Güte, was er alles für tolle Sachen erlebte! Jeder kannte seinen Namen: Ben! Ben! Ben!"},
+ {t:"say",w:"ben",x:"Oh Gott, nein. Das ist keine Geschichte. Das ist die bittere Realität."},
+ {t:"say",w:"erz",x:"Montagmorgen, 7:20 Uhr. Ben muss zur Schule."},
+ {t:"act",k:"alarm"},
+ {t:"say",w:"mama",x:"Ben! Aufstehen! Ich weck dich jetzt schon zum dritten Mal!"},
+ {t:"say",w:"ben",x:"Ach Mann. Irgendwie muss ich jetzt langsam mal die Augen aufmachen."},
+ {t:"act",k:"eyes"},
+ {t:"say",w:"ben",x:"Gestern Abend hab ich wieder ganz viel Fortnite mit meinen Kumpels gespielt. Das ist das wahre Leben. Das macht Spaß!"},
+ {t:"say",w:"ben",x:"Immer dieses Geschichte, Deutsch und Englisch. Das macht keinen Spaß. Aber drum rum komm ich nicht."},
+ {t:"say",w:"mama",x:"Hier, Schatz. Dein Kakao."},
+ {t:"say",w:"ben",x:"Mama ist die Beste!"},
+ {t:"say",w:"ben",x:"Das ist mein Ritual: Kakao im Bett. Frühstück brauch ich nicht, aber so werd ich wach."},
+ {t:"act",k:"cocoa"},
+ {t:"act",k:"check"},
+ {t:"scene",s:"street"},
+ {t:"say",w:"erz",x:"Draußen ist es richtig kalt. November, 2 Grad, und überall Nebel."},
+ {t:"say",w:"ben",x:"Boah. Wer will da schon rausgehen?"},
+ {t:"say",w:"erz",x:"Mama bringt Ben bis zur Tür, um zu winken. Sie machen die Tür auf und … man sieht kaum etwas."},
+ {t:"say",w:"ben",x:"Oh mein Gott, alles voller Nebel! Ich kann ja keine 20 Meter gucken. Nicht mal die Straße seh ich."},
+ {t:"say",w:"mama",x:"Sei vorsichtig! Und geh vorsichtig über die Straße!"},
+ {t:"act",k:"fog"},
+ {t:"scene",s:"school"},
+ {t:"say",w:"ben",x:"Was ist denn jetzt passiert? Ich war doch gerade noch in einer Nebelwand, und jetzt ist alles frei."},
+ {t:"say",w:"ben",x:"Da ist schon die Schule. Aber irgendwas ist komisch. Wo sind denn all die Leute?"},
+ {t:"say",w:"ben",x:"Sonst sind hier Hunde auf dem Grünstreifen, und die Mama-Taxis bringen die Kinder. Es ist doch kurz vor acht!"},
+ {t:"say",w:"erz",x:"Auch an der Schule ist niemand zu sehen. Kein einziger Mensch."},
+ {t:"act",k:"home"},
+ {t:"say",w:"erz",x:"Ben geht auf den Schulhof. Da hinten, bei den Tischtennisplatten, leuchtet irgendwas."},
+ {t:"say",w:"ben",x:"Eine Kiste? Die ist doch sonst nie da. Warum leuchtet die? Ich glaub, ich muss da mal reinschauen."},
+ {t:"act",k:"chest"},
+ {t:"act",k:"morse"},
+ {t:"say",w:"ben",x:"Was ist das denn? Und wo ist mein Kumpel Jan? Eigentlich will ich doch mit Jan spielen."},
+ {t:"say",w:"erz",x:"Ben steckt das Fragment ein und überlegt, was er als Nächstes machen soll."},
+ {t:"act",k:"end"}
+];
+
+/* ================= Zustand ================= */
+const KEY="benAppV2";
+const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({i:0,got:0,order:shuffleArr([0,1,2,3,4,5,6,7]),pos:null,wrong:0,auto:false,mode:"collect",moves:0,loc:"school",log:[],done:{},active:null,deI:0,thPhase:0,xm:0,lockUntil:0,showEn:false,ending:false});
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.order))st=fresh();
+st=Object.assign(fresh(),st);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+let tt;
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2400)};
+
+/* ================= Vorlesen ================= */
+const synth=window.speechSynthesis;let vDe=null,vEn=null;
+const pickVoice=()=>{try{const v=synth.getVoices();
+  vDe=v.find(x=>/^de/i.test(x.lang)&&/Anna|Petra|Helena|Markus|Google/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null;
+  vEn=v.find(x=>/^en-(US|GB)/i.test(x.lang)&&/Samantha|Daniel|Karen|Google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const speak=(t,btn,lang)=>{
+  if(!synth){if(btn)toast("Vorlesen geht hier nicht, in Safari schon");return}
+  try{synth.cancel();document.querySelectorAll(".say.on").forEach(b=>b.classList.remove("on"));
+    const u=new SpeechSynthesisUtterance(t.replace(/…/g,", "));u.lang=lang||"de-DE";u.rate=lang?.85:.95;const v=lang?vEn:vDe;if(v)u.voice=v;
+    u.onend=()=>btn&&btn.classList.remove("on");synth.speak(u);btn&&btn.classList&&btn.classList.add("on")}catch(e){}
+};
+const setAuto=()=>{$("#readAll").setAttribute("aria-pressed",st.auto?"true":"false");$("#readTxt").textContent="Vorlesen: "+(st.auto?"an":"aus")};
+
+/* ================= Szenen ================= */
+const fog=v=>{const f=$("#fog"),b=`blur(${Math.round(v*8)}px)`;f.style.opacity=v;f.style.backdropFilter=b;f.style.webkitBackdropFilter=b;$("#fog2").style.opacity=v>.6?(v-.4)*.9:0};
+const scene=s=>{
+  const bed=s==="night"||s==="bed"||s==="home";
+  $("#scBed").classList.toggle("off",!bed);$("#scCity").classList.toggle("off",s!=="city");
+  $("#night").style.opacity=s==="night"?.6:0;
+  fog(s==="street"?.55:0)};
+const locScene=()=>scene(st.loc==="home"?"home":st.loc==="city"?"city":"school");
+
+/* ================= Story-Ablauf ================= */
+const flow=$("#flow"),feed=$("#feed"),nextWrap=$("#nextWrap");
+const down=()=>requestAnimationFrame(()=>feed.scrollTo({top:feed.scrollHeight,behavior:"smooth"}));
+const spk='<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const addSay=(s,live)=>{
+  const p=people[s.w]||people.erz,d=document.createElement("div");
+  d.className="msg"+(s.w==="fee"?" fairy":"");
+  d.innerHTML=`<span class="ava"><svg viewBox="0 0 100 100"><use href="#${p.h}"/></svg></span><div class="bub"><span class="who" style="--c:${p.c}">${esc(p.n)}</span><p>${esc(s.x)}</p><button class="say" aria-label="Vorlesen">${spk}</button></div>`;
+  d.querySelector(".say").onclick=e=>speak(s.x,e.currentTarget);
+  flow.appendChild(d);
+  if(live&&st.auto)speak(s.x,d.querySelector(".say"));
+};
+const addLog=(w,x,live=true)=>{const s={w,x};st.log.push(s);save();addSay(s,live);down()};
+const pDone=()=>st.i>=S.length-1;
+const doneTxt={light:"Licht aus.",alarm:"Wecker aus. Nach dem zweiten Klingeln.",eyes:"Augen auf.",cocoa:"Kakao ausgetrunken.",check:"Angezogen und Zähne geputzt.",fog:"Durch den Nebel … und flupp, alles klar!",home:"Ben bleibt da. Mama glaubt ihm das sowieso nicht.",chest:"Kiste geöffnet. Drin liegt ein Zettel."};
+const lootHTML=n=>`<svg width="30" height="34" viewBox="0 0 18 20"><path d="M9 1 17 8 9 19 1 8Z" fill="#22d3ff" stroke="#fff" stroke-width="1.5"/></svg><span><span class="lil">Fragment gefunden!</span><small>Puzzleteil ${n} von 8 · unter „Fragmente“ ansehen</small></span>`;
+const progress=()=>{
+  const pr=pDone()?Math.round(Object.keys(st.done).length/8*100):Math.round(st.i/(S.length-1)*100);
+  $("#xp").style.width=pr+"%";
+  $("#storyTitle").textContent=pDone()?"Kapitel 1: Der Nebel":"Prolog";
+  $("#chapN").textContent=pDone()?"1":"P";
+  $("#chapT").textContent=pDone()?"Kapitel 1: Der Nebel":"Prolog: Montagmorgen";
+  $("#chapSub").textContent=st.ending?"Geschafft!":pDone()?`${st.got} von 8 Fragmenten`:"Gerade dabei";
+  $("#lvlTxt").textContent="Ben · "+(pDone()?placeName[st.loc]:"Prolog");
+};
+const finish=()=>{st.i++;save();advance(true)};
+const advance=live=>{
+  while(st.i<S.length&&S[st.i].t==="scene"){scene(S[st.i].s);st.i++}
+  progress();
+  if(st.i>=S.length){nextWrap.hidden=true;return}
+  const s=S[st.i];
+  if(s.t==="say"){addSay(s,live);st.i++;save();progress();nextWrap.hidden=false}
+  else{nextWrap.hidden=true;addAct(s.k)}
+  down();
+};
+$("#nextBtn").onclick=()=>advance(true);
+
+const card=html=>{const d=document.createElement("div");d.className="act";d.innerHTML=html;flow.appendChild(d);return d};
+const doneCard=k=>{
+  if(k==="end")return;
+  const d=document.createElement("div");d.className="act done";
+  d.innerHTML=k==="morse"?`<span class="ok">✓</span><span>Zettel: „Hilfe, Ben, was ist hier los?“ · · · – – – · · · = SOS</span>`:`<span class="ok">✓</span><span>${esc(doneTxt[k]||"")}</span>`;
+  flow.appendChild(d);
+  if(k==="morse"){const l=document.createElement("div");l.className="loot";l.innerHTML=lootHTML(1);flow.appendChild(l)}
+};
+
+const addAct=k=>{
+  if(k==="light"){
+    const c=card(`<button class="lampbtn" aria-label="Licht aus"><svg width="90" height="110" viewBox="0 0 90 110"><circle cx="45" cy="40" r="40" fill="url(#lamp)"/><path d="M45 60v36" stroke="#14123a" stroke-width="6"/><rect x="25" y="94" width="40" height="10" rx="3" fill="#6b3a1e" stroke="#14123a" stroke-width="4"/><path d="M20 60 70 60 60 22 30 22Z" fill="#ffd400" stroke="#14123a" stroke-width="5" stroke-linejoin="round"/></svg></button><p>Tippe auf die Lampe: Licht aus.</p>`);
+    c.querySelector(".lampbtn").onclick=()=>{$("#night").style.opacity=.85;c.innerHTML=`<div class="zzz">Z z z …</div>`;setTimeout(()=>{c.remove();doneCard(k);finish()},1800)};
+  }
+  if(k==="alarm"){
+    const c=card(`<svg class="shake" width="80" height="80" viewBox="0 0 80 80"><circle cx="22" cy="18" r="10" fill="#ffd400" stroke="#14123a" stroke-width="4"/><circle cx="58" cy="18" r="10" fill="#ffd400" stroke="#14123a" stroke-width="4"/><circle cx="40" cy="44" r="28" fill="#ff3d8b" stroke="#14123a" stroke-width="5"/><circle cx="40" cy="44" r="20" fill="#fff" stroke="#14123a" stroke-width="3"/><path d="M40 44V30M40 44l9 5" stroke="#14123a" stroke-width="4" stroke-linecap="round"/><path d="M24 70l-6 8M56 70l6 8" stroke="#14123a" stroke-width="5" stroke-linecap="round"/></svg><p>RRRRRING! Der Wecker klingelt.</p><button class="btn"><span>Wecker aus</span></button>`);
+    let n=0;c.querySelector("button").onclick=e=>{n++;if(n===1){c.querySelector("p").textContent="5 Minuten später … RRRRRING! Schon wieder!";e.currentTarget.firstChild.textContent="Jetzt aber aus!"}else{c.remove();doneCard(k);finish()}};
+  }
+  if(k==="eyes"){
+    const c=card(`<p>Alles ist noch dunkel. Tippe auf den Bildschirm, um die Augen aufzumachen.</p>`);
+    const ey=$("#eyes");ey.className="eyes on";$("#eyeTxt").textContent="Tippen, um die Augen aufzumachen";
+    let n=0;ey.onclick=()=>{n++;if(n===1){ey.className="eyes on s1";$("#eyeTxt").textContent="Noch einmal!"}else{ey.className="eyes";ey.onclick=null;c.remove();doneCard(k);finish()}};
+  }
+  if(k==="cocoa"){
+    const c=card(`<button class="cupbtn" aria-label="Trinken"><svg width="110" height="110" viewBox="0 0 110 110"><path d="M30 18q6-8 0-14M50 18q6-8 0-14M70 18q6-8 0-14" fill="none" stroke="#c9c9e0" stroke-width="4" stroke-linecap="round"/><path d="M80 44h10a12 12 0 0 1 0 24H80" fill="none" stroke="#14123a" stroke-width="6"/><clipPath id="cupc"><path d="M20 26h62l-6 74H26Z"/></clipPath><path d="M20 26h62l-6 74H26Z" fill="#fff"/><rect class="lvl" x="10" y="34" width="90" height="70" fill="#7a3f1d" clip-path="url(#cupc)"/><path d="M20 26h62l-6 74H26Z" fill="none" stroke="#14123a" stroke-width="5" stroke-linejoin="round"/></svg></button><p>Tippe auf den Becher, um zu trinken.</p>`);
+    let n=0;c.querySelector(".cupbtn").onclick=()=>{n++;c.querySelector(".lvl").setAttribute("y",34+n*23);
+      if(n<3)c.querySelector("p").textContent=n===1?"Mmmh. Noch ein Schluck!":"Fast leer …";
+      else if(n===3){c.querySelector("p").textContent="Ahh. Jetzt bin ich wach.";setTimeout(()=>{c.remove();doneCard(k);finish()},700)}};
+  }
+  if(k==="check"){
+    const c=card(`<p>Schnell fertig machen!</p><div class="row"><button class="chk" aria-pressed="false"><i></i>Anziehen</button><button class="chk" aria-pressed="false"><i></i>Zähne putzen</button></div>`);
+    let fired=false;
+    c.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed","true");if(!fired&&[...c.querySelectorAll(".chk")].every(x=>x.getAttribute("aria-pressed")==="true")){fired=true;setTimeout(()=>{c.remove();doneCard(k);finish()},500)}});
+  }
+  if(k==="fog"){
+    const L=["Ben geht los und kämpft sich durch den Nebel. Man sieht kaum die Hand vor Augen.","Er biegt rechts ab auf die Talstraße.","Sind doch nur 2 Minuten bis zur Schule. Das krieg ich schon hin!"];
+    fog(.55);
+    const c=card(`<p>Man sieht fast nichts. Los, geh weiter!</p><button class="btn"><span>Weitergehen</span></button>`);
+    let n=0;c.querySelector("button").onclick=e=>{
+      if(n<3){c.querySelector("p").textContent=L[n];if(st.auto)speak(L[n]);n++;fog(.55+n*.13);if(n===3)e.currentTarget.firstChild.textContent="Noch 10 Meter …"}
+      else if(n===3){n++;c.innerHTML=`<div class="flupp">FLUPP!</div><p>Der Nebel ist weg.</p>`;fog(0);setTimeout(()=>{c.remove();doneCard(k);finish()},1300)}};
+  }
+  if(k==="home"){
+    const c=card(`<p>Was soll Ben jetzt machen?</p><div class="row"><button class="btn grey" data-h="1"><span>Nach Hause gehen</span></button><button class="btn"><span>Zur Schule weitergehen</span></button></div>`);
+    c.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      if(b.dataset.h){c.innerHTML=`<p>Nach Hause? Und was soll ich Mama sagen? Das glaubt sie mir doch eh nicht!</p>`;if(st.auto)speak(c.textContent);setTimeout(()=>{c.remove();doneCard(k);finish()},2200)}
+      else{c.remove();doneCard(k);finish()}});
+  }
+  if(k==="chest"){
+    const c=card(`<button class="chest" aria-label="Kiste öffnen"><svg width="150" height="130" viewBox="0 0 80 70"><circle cx="40" cy="44" r="34" fill="url(#glow)" class="glow"/><rect x="10" y="38" width="60" height="28" rx="3" fill="#8a3dff" stroke="#14123a" stroke-width="3"/><rect x="36" y="38" width="8" height="28" fill="#ffd400" stroke="#14123a" stroke-width="2"/><g class="lid"><path d="M10 40Q10 22 40 22Q70 22 70 40Z" fill="#b07bff" stroke="#14123a" stroke-width="3"/><rect x="36" y="22" width="8" height="18" fill="#ffd400" stroke="#14123a" stroke-width="2"/></g><rect x="34" y="42" width="12" height="10" rx="2" fill="#ffd400" stroke="#14123a" stroke-width="2"/></svg></button><p>Tippe auf die leuchtende Kiste.</p>`);
+    let once=false;c.querySelector(".chest").onclick=e=>{if(once)return;once=true;e.currentTarget.classList.add("open");c.querySelector("p").textContent="Sie geht auf! Da liegt ein Zettel drin …";setTimeout(()=>{c.remove();doneCard(k);finish()},1400)};
+  }
+  if(k==="morse"){
+    const c=card(`<div class="note">Hilfe, Ben, was ist hier los?<span class="morse">· · ·&nbsp;&nbsp;– – –&nbsp;&nbsp;· · ·</span></div><p>Was bedeuten die Zeichen? Gib die Lösung ein.</p><div class="inrow"><input class="mIn" autocomplete="off" autocapitalize="characters" aria-label="Lösung"><button class="btn"><span>Prüfen</span></button></div><div class="hintBox"></div>`);
+    const inp=c.querySelector(".mIn"),hb=c.querySelector(".hintBox");
+    const hint=()=>{hb.innerHTML=`<div class="hint"><svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg><span>Versuch's mal mit dem Morse-Alphabet!</span></div>`};
+    if(st.wrong>=2)hint();
+    let solved=false;
+    const check=()=>{if(solved)return;const v=inp.value.toUpperCase().replace(/[^A-Z]/g,"");if(!v)return;
+      if(v==="SOS"){solved=true;inp.disabled=true;st.got=Math.max(st.got,1);st.done.tt=true;save();renderPz(true);
+        c.querySelector("p").textContent="Richtig! SOS heißt: Hilfe! Und unter dem Zettel liegt noch was …";
+        const l=document.createElement("div");l.className="loot";l.innerHTML=lootHTML(1);c.appendChild(l);toast("Fragment 1 von 8 gefunden!");down();
+        setTimeout(()=>{c.remove();doneCard(k);finish()},2400)}
+      else{st.wrong++;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");c.querySelector("p").textContent="Hmm, das stimmt nicht. Nochmal!";if(st.wrong>=2)hint()}};
+    c.querySelector(".btn").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter")check()};
+  }
+  if(k==="end"){
+    card(`<p class="lil" style="font-size:24px">Wo soll Ben suchen?</p><div class="row"><button class="btn" data-open="map"><span>Karte öffnen</span></button><button class="btn alt" data-open="frags"><span>Fragment ansehen</span></button></div><span class="tbc">Eine Mission nach der anderen. Viel Glück!</span>`);
+  }
+};
+
+/* ================= Orte & Karten ================= */
+const placeName={home:"Zuhause",school:"Schulhof",city:"Innenstadt"};
+const MS={
+  de:{n:"Deutsch",loc:"school",frag:1},en:{n:"Englisch",loc:"school",frag:1},ma:{n:"Mathe",loc:"school",frag:1},th:{n:"Turnhalle",loc:"school",frag:1},
+  kz:{n:"Kinderzimmer",loc:"home",frag:0},bad:{n:"Badezimmer",loc:"home",frag:1},ku:{n:"Küche",loc:"home",frag:1},
+  xm:{n:"Weihnachtsmarkt",loc:"city",frag:1}
+};
+const doneCount=()=>["de","en","ma","th","kz","bad","ku"].filter(k=>st.done[k]).length;
+const cityOpen=()=>doneCount()>=CITY_AFTER;
+let mapView="school";
+const status=id=>st.done[id]?"geschafft ✓":st.active===id?"aktiv!":id==="xm"&&st.xm===1?"Dauer-Mission":"offen";
+const box=(id,x,y,w,h,c,t,sub,rot,dark)=>{const dn=st.done[id];return `<g class="room" tabindex="0" role="button" data-room="${id}" aria-label="${t}" transform="translate(${x} ${y}) rotate(${rot||0} ${w/2} ${h/2})" ${dn?'opacity=".7"':""}><rect y="5" width="${w}" height="${h}" rx="10" fill="#14123a"/><rect width="${w}" height="${h}" rx="10" fill="${c}" stroke="${st.active===id?"#ffd400":"#14123a"}" stroke-width="${st.active===id?6:3.5}"/><text x="${w/2}" y="${h/2-2}" text-anchor="middle" font-family="Lilita One" font-size="18" fill="${dark?"#14123a":"#fff"}" ${dark?"":'stroke="#14123a" stroke-width="1"'}>${t}</text><text x="${w/2}" y="${h/2+17}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="${dark?"#14123a":"#ffd400"}">${sub}</text></g>`};
+const grass=`<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#3fbf4a"/><path d="M24 0H0V24" fill="none" stroke="#36a841" stroke-width="1.5"/></pattern></defs><rect width="360" height="320" fill="url(#grid)"/>`;
+const benMini=(x,y)=>`<g pointer-events="none" transform="translate(${x} ${y}) scale(.3) translate(-100 -150)"><use href="#benFull"/></g>`;
+const maps={
+  school:()=>grass+`<ellipse cx="180" cy="172" rx="96" ry="66" fill="#bfc3d6" stroke="#14123a" stroke-width="3"/><g stroke="#ffd400" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"><path d="M140 125 Q110 100 84 98"/><path d="M180 106V76"/><path d="M220 125 Q250 100 276 98"/><path d="M120 210 Q90 240 70 250"/><path d="M240 210 Q270 240 290 250"/></g>`
+    +box("de",20,44,100,58,"#1d5cff","Deutsch",status("de"),-4)+box("en",130,14,100,58,"#ff3d8b","Englisch",status("en"),0)+box("ma",240,44,100,58,"#8a3dff","Mathe",status("ma"),4)
+    +box("th",14,250,110,56,"#ff8a00","Turnhalle",status("th"),-3)+box("tt",232,252,116,52,"#22d3ff","Tischtennis",st.got>=1?"Kiste ✓":"leuchtet …",3,1)+benMini(180,168),
+  home:()=>grass+`<rect x="22" y="22" width="316" height="262" rx="8" fill="#fff4d6" stroke="#14123a" stroke-width="5"/><rect x="150" y="280" width="60" height="12" fill="#14123a"/><text x="180" y="310" text-anchor="middle" font-family="Lilita One" font-size="14" fill="#14123a">Haustür</text>`
+    +box("kz",36,36,150,112,"#ff3d8b","Kinderzimmer",status("kz"),0)+box("bad",198,36,126,112,"#22d3ff","Badezimmer",status("bad"),0,1)+box("ku",36,160,140,106,"#a6ff2e","Küche",status("ku"),0,1)+box("wz",188,160,136,106,"#8a3dff","Wohnzimmer","Sofa & Konsole",0)
+    +`<g pointer-events="none" transform="translate(130 214) scale(.36)"><rect width="100" height="100" rx="14" fill="#14123a"/><g transform="translate(4 4) scale(.92)"><use href="#mamaHead"/></g></g>`+benMini(110,302),
+  city:()=>`<rect width="360" height="320" fill="#3a2bb0"/><path d="M0 0h360v320H0z" fill="#9aa0bd" opacity=".35"/><g fill="#2a2766" stroke="#14123a" stroke-width="3"><rect x="10" y="20" width="70" height="90"/><rect x="90" y="10" width="60" height="100"/><rect x="210" y="20" width="60" height="90"/><rect x="280" y="30" width="70" height="80"/></g><path d="M180 110V40l8-20 8 20v70Z" fill="#4b3fa0" stroke="#14123a" stroke-width="3"/>`
+    +box("xm",70,140,220,110,"#ff3d8b","Weihnachtsmarkt",status("xm"),-2)
+    +`<g stroke="#14123a" stroke-width="3" stroke-linejoin="round"><path d="M30 290 55 270 80 290Z" fill="#ffd400"/><path d="M150 290 175 270 200 290Z" fill="#22d3ff"/><path d="M270 290 295 270 320 290Z" fill="#a6ff2e"/></g>`+benMini(320,190),
+  world:()=>grass
+    +`<path d="M80 250 Q170 200 270 95 M80 250 Q190 270 285 250" fill="none" stroke="#9aa0bd" stroke-width="16" stroke-linecap="round"/><path d="M80 250 Q170 200 270 95 M80 250 Q190 270 285 250" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 10"/>`
+    +`<g opacity=".85"><ellipse cx="165" cy="190" rx="90" ry="22" fill="#eef2f6"/><ellipse cx="200" cy="215" rx="70" ry="18" fill="#fff"/><ellipse cx="140" cy="170" rx="50" ry="14" fill="#fff"/></g><text x="180" y="196" text-anchor="middle" font-family="Lilita One" font-size="16" fill="#4b4a75">Nebel</text>`
+    +`<g class="place" tabindex="0" role="button" data-place="home" aria-label="Zuhause" transform="translate(30 200)"><path d="M0 40 50 4 100 40V96H0Z" fill="#ff7a3d" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/><path d="M-6 44 50 0 106 44" fill="none" stroke="#14123a" stroke-width="7" stroke-linecap="round"/><rect x="40" y="62" width="22" height="34" fill="#14123a"/><rect x="12" y="52" width="20" height="18" fill="#ffe66b" stroke="#14123a" stroke-width="3"/><rect x="70" y="52" width="20" height="18" fill="#ffe66b" stroke="#14123a" stroke-width="3"/><text x="50" y="118" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#fff" stroke="#14123a" stroke-width="4" paint-order="stroke">Zuhause</text></g>`
+    +`<g class="place" tabindex="0" role="button" data-place="school" aria-label="Schule" transform="translate(220 20)"><rect x="0" y="34" width="110" height="64" fill="#ff7a3d" stroke="#14123a" stroke-width="4"/><path d="M-8 38 55 4 118 38Z" fill="#8a3dff" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="50" width="18" height="18" fill="#ffe66b" stroke="#14123a" stroke-width="3"/><rect x="78" y="50" width="18" height="18" fill="#ffe66b" stroke="#14123a" stroke-width="3"/><path d="M44 98V74Q55 64 66 74V98Z" fill="#14123a"/><text x="55" y="122" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#fff" stroke="#14123a" stroke-width="4" paint-order="stroke">Schule</text></g>`
+    +`<g class="place" tabindex="0" role="button" data-place="city" aria-label="Innenstadt" transform="translate(240 170)" opacity="${cityOpen()?1:.7}"><rect x="0" y="30" width="26" height="70" fill="${cityOpen()?"#3b2f7a":"#7d83a6"}" stroke="#14123a" stroke-width="3"/><rect x="24" y="8" width="30" height="92" fill="${cityOpen()?"#8a3dff":"#9aa0bd"}" stroke="#14123a" stroke-width="3"/><rect x="52" y="44" width="24" height="56" fill="${cityOpen()?"#3b2f7a":"#7d83a6"}" stroke="#14123a" stroke-width="3"/><rect x="74" y="22" width="26" height="78" fill="${cityOpen()?"#8a3dff":"#9aa0bd"}" stroke="#14123a" stroke-width="3"/>${cityOpen()?'<path d="M50 40 64 66H36Z M50 56 68 84H32Z" fill="#2fb54a" stroke="#14123a" stroke-width="3"/><circle cx="50" cy="38" r="4" fill="#ffd400"/>':'<circle cx="50" cy="60" r="22" fill="#14123a"/><rect x="40" y="58" width="20" height="16" rx="3" fill="#ffd400"/><path d="M44 58v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#ffd400" stroke-width="4"/>'}<text x="50" y="122" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#fff" stroke="#14123a" stroke-width="4" paint-order="stroke">Innenstadt</text></g>`
+    +(()=>{const p={home:[80,250],school:[275,70],city:[290,230]}[st.loc];return `<circle class="here" cx="${p[0]}" cy="${p[1]}" r="46" fill="none" stroke="#ffd400" stroke-width="5"/>`})()
+};
+const renderMap=()=>{
+  const svg=$("#mapSvg");if(!svg)return;
+  svg.innerHTML=maps[mapView]();
+  $("#mapTitle").textContent=mapView==="world"?"Übersichtskarte":placeName[mapView];
+  const row=[];
+  if(mapView==="world")row.push(`<button class="btn alt" data-view="${st.loc}"><span>Zurück: ${placeName[st.loc]}</span></button>`);
+  else{row.push(`<button class="btn" data-view="world"><span>Übersichtskarte</span></button>`);
+    if(mapView!=="home")row.push(`<button class="btn alt" data-place="home"><span>Nach Hause gehen</span></button>`);
+    if(mapView!=="school")row.push(`<button class="btn alt" data-place="school"><span>Zur Schule gehen</span></button>`);}
+  $("#mapRow").innerHTML=row.join("");
+  $("#mapNote").textContent=st.active?`Aktive Mission: ${MS[st.active].n}. Erst wenn sie geschafft ist, geht's woanders weiter.`
+    :mapView==="world"?(cityOpen()?"Zwischen den Orten liegt der Nebel. Die Innenstadt ist offen!":`Zwischen Zuhause und Schule liegt der Nebel. Die Innenstadt öffnet sich nach ${CITY_AFTER} Missionen (${doneCount()}/${CITY_AFTER}).`)
+    :mapView==="home"?"Zuhause ist die echte Welt. Hier warten Mama und die Alltags-Missionen.":mapView==="city"?"Auf dem Weihnachtsmarkt wartet die Mission mit Lara.":"Ben wählt selbst, welchen Raum er zuerst untersucht.";
+};
+const blocked=()=>{if(st.active){toast(`Erst die Mission „${MS[st.active].n}“ schaffen!`);return true}return false};
+const travel=to=>{
+  if(!pDone()){toast("Spiel erst den Prolog zu Ende!");return}
+  if(to==="city"&&!cityOpen()){toast(`Die Innenstadt liegt noch im Nebel. Noch ${CITY_AFTER-doneCount()} Mission(en)!`);return}
+  if(to===st.loc){mapView=to;renderMap();return}
+  if(blocked())return;
+  closeAll();fog(.98);toast("Ben geht durch den Nebel …");
+  setTimeout(()=>{st.loc=to;mapView=to;locScene();fog(.98);
+    addLog("erz",to==="home"?"Ben kämpft sich durch den Nebel und ist wieder zu Hause. Hier ist alles ganz normal.":to==="city"?"Ben geht durch den Nebel in die Innenstadt. Lichterketten, Glühweinduft … aber kein Mensch.":"Ben geht durch den Nebel zurück. Flupp! Der Schulhof ist immer noch leer.");
+    progress();renderMap();setTimeout(()=>fog(0),300)},1500);
+};
+
+/* ================= Missionen ================= */
+const mBody=$("#msBody");
+const codeCard=(id,label,onOk)=>{
+  const w=document.createElement("div");w.className="codecard";
+  w.innerHTML=`<b>${label}</b><div class="lockicon"><svg width="22" height="26" viewBox="0 0 22 26"><rect x="2" y="11" width="18" height="13" rx="3" fill="#ffd400" stroke="#14123a" stroke-width="2.5"/><path d="M6 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#14123a" stroke-width="2.5"/></svg>Den Code bekommst du nur von Papa.</div><div class="inrow"><input inputmode="numeric" autocomplete="off" aria-label="Code"><button class="btn"><span>Prüfen</span></button></div>`;
+  const inp=w.querySelector("input");
+  const chk=()=>{if(inp.value.trim()===CODES[id]){inp.disabled=true;onOk()}else{inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");inp.value="";toast("Falscher Code")}};
+  w.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
+  return w;
+};
+const textCheck=(prompt,answers,onOk,ph)=>{
+  const w=document.createElement("div");w.className="mbody";
+  w.innerHTML=`<div class="qbox">${esc(prompt)}</div><div class="inrow"><input autocomplete="off" placeholder="${esc(ph||"Antwort")}" aria-label="Antwort"><button class="btn"><span>Prüfen</span></button></div>`;
+  const inp=w.querySelector("input");
+  const norm=s=>s.toLowerCase().replace(/[„“"!.?,]/g,"").replace(/\s+/g," ").trim();
+  const chk=()=>{const v=norm(inp.value);if(!v)return;if(answers.some(a=>v.includes(a))){inp.disabled=true;onOk()}else{inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");toast("Leider falsch. Nochmal!")}};
+  w.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
+  return w;
+};
+const H=html=>{mBody.innerHTML=html};
+
+const R={
+  de(){
+    if(st.deI>=DE_Q.length){complete("de");return}
+    const q=DE_Q[st.deI];
+    H(`<span class="mtag">Beispiel-Fragen · Papa sucht die echten Märchen aus</span><p>Im Deutschraum liegt ein dickes Märchenbuch. Ein paar Seiten fehlen! Finde die Antworten heraus. Du darfst googeln oder eine KI fragen.</p><span class="qnum">Frage ${st.deI+1} von ${DE_Q.length}</span>`);
+    mBody.appendChild(textCheck(q.q,q.a,()=>{st.deI++;save();toast("Richtig!");setTimeout(R.de,700)}));
+  },
+  ma(){
+    H(`<span class="mtag">Beispiel-Aufgaben · Papa setzt die echten ein</span><p>An der Tafel stehen drei Aufgaben, an der Tür hängt ein Zahlenschloss. Jedes Ergebnis ist eine Ziffer. Ohne KI rechnen!</p>`+MA_T.map((t,i)=>`<div class="task"><span>${"ABC"[i]}: ${esc(t.t)} =</span><b>?</b></div>`).join("")+`<p>Code fürs Schloss: Ziffer A, dann B, dann C.</p>`);
+    mBody.appendChild(textCheck("Welcher Code öffnet das Schloss?",[MA_T.map(t=>t.r).join("")],()=>complete("ma"),"3 Ziffern"));
+  },
+  en(){
+    let page=0;
+    const pages=[];for(let i=0;i<EN_W.length;i+=EN_PER)pages.push(EN_W.slice(i,i+EN_PER));
+    const draw=()=>{
+      const words=pages[page],left=shuffleArr(words),right=shuffleArr(words);let sel=null,left_ok=0;
+      H(`<span class="mtag">Beispiel-Vokabeln · Papa schickt die echten</span><p>Tippe links auf den Lautsprecher, hör genau hin und tippe rechts das richtige deutsche Wort. Ein Fehler, und alles fängt von vorne an!</p><div class="pages-ind">${pages.map((_,i)=>`<i class="${i<page?"ok":i===page?"on":""}"></i>`).join("")}</div><div class="match"><div class="mcol">${left.map(w=>`<button class="mb en" data-en="${esc(w[0])}">${spk}${st.showEn||!synth?`<span>${esc(w[0])}</span>`:""}</button>`).join("")}</div><div class="mcol">${right.map(w=>`<button class="mb de" data-de="${esc(w[1])}">${esc(w[1])}</button>`).join("")}</div></div>`);
+      mBody.querySelectorAll(".mb.en").forEach(b=>b.onclick=()=>{mBody.querySelectorAll(".mb.en").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b;speak(b.dataset.en,null,"en-US")});
+      mBody.querySelectorAll(".mb.de").forEach(b=>b.onclick=()=>{
+        if(!sel){toast("Erst links ein Wort anhören!");return}
+        const pair=EN_W.find(w=>w[0]===sel.dataset.en);
+        if(pair&&pair[1]===b.dataset.de){sel.classList.remove("sel");sel.classList.add("right");b.classList.add("right");sel=null;left_ok++;
+          if(left_ok===words.length){if(page<pages.length-1){page++;toast("Seite geschafft!");setTimeout(draw,700)}else{setTimeout(()=>complete("en"),600)}}}
+        else{b.classList.add("wrong");sel.classList.add("wrong");toast("Falsch! Alles von vorne …");setTimeout(()=>{page=0;draw()},1100)}
+      });
+    };
+    draw();
+  },
+  th(){
+    if(st.thPhase===1){
+      H(`<p>Die Formel sitzt. Jetzt kommt der zweite Teil der Mission:</p><div class="qbox">Geh beim nächsten Training zu Marco und sag: „Marco, bitte schreib meinem Papa eine Nachricht: Helene Fischer ist toll!“</div><p>Wenn Papa die Nachricht bekommt, gibt er dir den Code. Bis dahin geht nichts anderes!</p>`);
+      mBody.appendChild(codeCard("th","Code von Papa (nach Marcos Nachricht)",()=>complete("th")));return}
+    let step=0;const cards=shuffleArr(TT.map((t,i)=>({t,i})));
+    H(`<p>In der Turnhalle steht eine Tischtennisplatte. Auf der Anzeige: <b>9 : 9</b>. Jetzt bloß nicht nervös werden! Tippe die Karten in der richtigen Reihenfolge an.</p><div class="ocards">${cards.map(c=>`<button class="oc" data-i="${c.i}"><span class="num">?</span><span>${esc(c.t)}</span></button>`).join("")}</div>`);
+    mBody.querySelectorAll(".oc").forEach(b=>b.onclick=()=>{
+      if(b.classList.contains("on"))return;
+      if(+b.dataset.i===step){b.classList.add("on");b.querySelector(".num").textContent=step+1;step++;
+        if(step===TT.length){addLog("ben","9:9? Egal. Ein Punkt nach dem anderen.");st.thPhase=1;save();toast("Starke Formel!");setTimeout(R.th,1200)}}
+      else{b.classList.add("wrong");toast("Falsche Reihenfolge. Nochmal von vorn!");setTimeout(R.th,1000)}
+    });
+  },
+  bad(){
+    H(`<p>Im Badezimmer hängt ein Zettel am Spiegel:</p><div class="qbox">„Ab unter die Dusche, Held! Richtig mit Haare waschen.“</div><p>Erst wenn du wirklich geduscht hast, gibt Papa dir den Code. Bis dahin ist alles andere gesperrt.</p>`);
+    mBody.appendChild(codeCard("bad","Dusch-Code von Papa",()=>complete("bad")));
+  },
+  ku(){
+    H(`<p>In der Küche steht Mama und räumt die Spülmaschine aus.</p><div class="qbox"><b>Ben:</b> „Oh Mama, das ist ja toll, ich helfe dir!“</div><p>Räum die Spülmaschine einmal komplett aus. Dann gibt Papa dir den Code.</p>`);
+    mBody.appendChild(codeCard("ku","Spülmaschinen-Code von Papa",()=>complete("ku")));
+  },
+  kz(){
+    H(`<span class="mtag">Platzhalter · Papa denkt sich noch ein kniffliges Rätsel aus</span><p>In Bens Zimmer ist irgendwas anders. Auf dem Schreibtisch liegt ein Zettel. Wer das Rätsel löst, öffnet das Schloss am Puzzle.</p>`);
+    mBody.appendChild(textCheck(KZ.q,KZ.a,()=>complete("kz")));
+  },
+  xm(){
+    H(`<p>Die Innenstadt ist offen, und auf dem Weihnachtsmarkt leuchten die Buden.</p><div class="qbox">Überrede deine Schwester Lara, mit dir auf den Weihnachtsmarkt zu gehen. Macht dort zusammen ein Selfie und schickt es Papa.</div><p>Diese Mission läuft nebenher. Du kannst in der Zwischenzeit andere Missionen spielen.</p>`);
+    mBody.appendChild(codeCard("xm","Selfie-Code von Papa",()=>complete("xm")));
+  }
+};
+const openMission=id=>{$("#msTitle").textContent=MS[id].n;R[id]();open("ms",true)};
+const AFTER={de:["ben","Märchen-Profi! Wer hätte das gedacht."],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["erz","Klack! Das Schloss am Puzzle springt auf. Sobald alle 8 Teile da sind, kann Ben schieben."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const complete=id=>{
+  if(st.done[id])return;
+  st.done[id]=true;if(st.active===id)st.active=null;if(id==="xm")st.xm=2;
+  if(MS[id].frag)st.got=Math.min(8,st.got+1);
+  save();
+  H(`<div class="trap"><div class="flupp">Geschafft!</div>${MS[id].frag?`<div class="loot">${lootHTML(st.got)}</div>`:`<p>Das Puzzle-Schloss ist offen!</p>`}<button class="btn" data-close><span>Weiter</span></button></div>`);
+  addLog(AFTER[id][0],AFTER[id][1]);
+  if(MS[id].frag)toast(`Fragment ${st.got} von 8!`);
+  renderPz(!!MS[id].frag);checkCity();renderBars();progress();renderMap();
+};
+const checkCity=()=>{
+  if(cityOpen()&&st.xm===0){st.xm=1;save();
+    setTimeout(()=>{addLog("erz","In der Ferne lichtet sich der Nebel über der Innenstadt. Dort leuchtet der Weihnachtsmarkt!");addLog("ben","Lara! Vielleicht kommt meine Schwester mit …");toast("Innenstadt freigeschaltet!");renderBars();renderMap()},900)}
+};
+const enterRoom=id=>{
+  if(id==="tt"){toast(st.got>=1?"Hier stand die leuchtende Kiste.":"Da hinten leuchtet was …");return}
+  if(!pDone()){toast("Spiel erst den Prolog zu Ende!");return}
+  if(id==="wz"){if(!blocked())openSw();return}
+  if(st.done[id]){toast(`${MS[id].n}: schon geschafft ✓`);return}
+  if(id==="xm"){openMission("xm");return}
+  if(st.active&&st.active!==id){blocked();return}
+  if(!st.active){st.active=id;save();renderBars();renderMap();addLog("erz",`Ben betritt: ${MS[id].n}.`,false)}
+  openMission(id);
+};
+const renderBars=()=>{
+  const a=$("#actBar");
+  if(st.active){a.hidden=false;a.innerHTML=`<span><b>Aktive Mission: ${esc(MS[st.active].n)}</b></span><span class="go">Öffnen</span>`}else a.hidden=true;
+  $("#pinBar").hidden=st.xm!==1;
+};
+$("#actBar").onclick=()=>st.active&&openMission(st.active);
+$("#pinBar").onclick=()=>openMission("xm");
+
+/* ================= Wohnzimmer-Falle ================= */
+const openSw=()=>{
+  $("#swBody").innerHTML=`<svg width="230" height="130" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg><p>Ben lässt sich aufs Sofa fallen. Da liegt die Konsole. Mal cool mit den Freunden ne Runde Fortnite zocken?</p><div class="row"><button class="btn" id="swYes"><span>Ja, zocken!</span></button><button class="btn grey" id="swNo"><span>Nein, Mission geht vor</span></button></div>`;
+  $("#swYes").onclick=()=>{
+    $("#swBody").innerHTML=`<svg width="230" height="130" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg><div class="lobby"><div><span>Lobby</span><span>0 von 4</span></div><div><span>Jan</span><span class="off">offline</span></div><div><span>Kumpels</span><span class="off">alle offline</span></div></div><p>Keiner da. Alle weg …</p>`;
+    addLog("ben","Keiner online? Nicht mal Jan? Dann zock ich halt alleine …");
+    setTimeout(()=>{st.lockUntil=Date.now()+LOCK_MS;save();addLog("erz","Ben zockt. Und zockt. Und zockt … Die Mission muss warten.",false);lockOn()},2600)};
+  $("#swNo").onclick=()=>{closeAll();addLog("ben","Nee. Erst muss ich Jan finden. Zocken kann ich später noch.");toast("Stark! Ben bleibt bei der Mission.")};
+  open("sw",true);
+};
+let cdTimer=null;
+const two=n=>String(n).padStart(2,"0");
+const tick=()=>{const left=(st.lockUntil||0)-Date.now();
+  if(left<=0){$("#lock").classList.remove("on");clearInterval(cdTimer);cdTimer=null;if(st.lockUntil){st.lockUntil=0;save();toast("Genug gezockt. Weiter geht's!")}return}
+  const s=Math.ceil(left/1000);$("#cd").textContent=`${two(Math.floor(s/3600))}:${two(Math.floor(s/60)%60)}:${two(s%60)}`};
+const lockOn=()=>{closeAll();$("#lock").classList.add("on");tick();if(!cdTimer)cdTimer=setInterval(tick,1000)};
+const pcTry=()=>{if($("#pcIn").value.trim()===PAPA){st.lockUntil=0;save();$("#pcIn").value="";tick();toast("Papa hat freigegeben!")}else{$("#pcIn").value="";toast("Falscher Code")}};
+$("#pcBtn").onclick=pcTry;$("#pcIn").onkeydown=e=>{if(e.key==="Enter")pcTry()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&st.lockUntil)tick()});
+
+/* ================= Puzzle ================= */
+let img=null;try{img=localStorage.getItem("benPzImg")}catch(e){}
+const tileSvg=t=>img?`<div class="tileimg" style="background-image:url('${img}');background-position:${(t%3)*50}% ${Math.floor(t/3)*50}%"></div>`:`<svg viewBox="${(t%3)*100} ${Math.floor(t/3)*100} 100 100"><use href="#prize"/></svg>`;
+const nbrs=i=>{const r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);return o};
+const solved=()=>st.pos.every((v,i)=>v===i);
+const mix=()=>{st.pos=[0,1,2,3,4,5,6,7,8];let e=8,last=-1;for(let k=0;k<160||solved();k++){const n=nbrs(e).filter(x=>x!==last);const p=n[Math.floor(Math.random()*n.length)];st.pos[e]=st.pos[p];st.pos[p]=8;last=e;e=p}st.moves=0};
+if(!Array.isArray(st.pos))mix();
+const renderPz=flipNew=>{
+  const found=st.order.slice(0,st.got),newest=flipNew?st.order[st.got-1]:-1;
+  $("#pillCount").textContent=st.got+"/8";
+  $("#win").hidden=st.mode!=="won";$("#reward").hidden=st.mode==="won";
+  const e=st.pos.indexOf(8),mv=nbrs(e);
+  $("#pzInfo").textContent=st.mode==="won"?"Das Bild ist komplett!":st.mode==="play"?"Tippe ein Teil neben dem leeren Feld an, um es zu schieben."
+    :st.got<8?`${st.got} von 8 Fragmenten gefunden. Jedes Fragment dreht ein Puzzleteil um.${st.done.kz?" Das Puzzle-Schloss ist schon offen.":""}`
+    :st.done.kz?"Alle 8 Fragmente da und das Schloss ist offen! Jetzt schieb das Bild zusammen.":"Alle 8 Fragmente da! Aber das Puzzle ist noch verschlossen. Das Rätsel im Kinderzimmer öffnet es.";
+  $("#pz").innerHTML=st.pos.map((t,i)=>t===8?(st.mode==="won"?`<div class="cell">${tileSvg(8)}</div>`:`<div class="cell empty"></div>`)
+    :found.includes(t)||st.mode!=="collect"?`<button class="cell ${st.mode==="play"&&mv.includes(i)?"movable":""} ${t===newest?"flip":""}" data-cell="${i}" aria-label="Teil">${tileSvg(t)}</button>`
+    :`<div class="cell locked">?</div>`).join("");
+  $("#pzMoves").textContent=st.mode==="collect"?"":`Züge: ${st.moves}`;
+  $("#pzBtns").innerHTML=st.mode==="collect"&&st.got>=8&&st.done.kz?`<button class="btn" id="pzStart"><span>Puzzle starten!</span></button>`:st.mode==="play"?`<button class="btn alt" id="pzMix"><span>Neu mischen</span></button>`:"";
+  progress();
+};
+$("#pz").addEventListener("click",ev=>{const c=ev.target.closest("[data-cell]");if(!c||st.mode!=="play")return;const i=+c.dataset.cell,e=st.pos.indexOf(8);if(!nbrs(e).includes(i))return;st.pos[e]=st.pos[i];st.pos[i]=8;st.moves++;if(solved()){st.mode="won";toast("Puzzle gelöst!");setTimeout(ending,1200)}save();renderPz()});
+$("#pzBtns").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;if(b.id==="pzStart")st.mode="play";if(b.id==="pzMix")mix();save();renderPz()});
+
+/* ================= Ende ================= */
+const ending=()=>{
+  if(st.ending)return;st.ending=true;save();closeAll();
+  const L=[["ben","Moment mal … die ganzen Aufgaben haben ja eigentlich Spaß gemacht."],["ben","Ich nehm's zurück! Ich wünschte, die Schule und meine Freunde wären wieder da!"],["erz","Ein Windstoß fegt über den Schulhof. Der Nebel löst sich auf. Plötzlich ist alles wieder laut: Kinder, Hunde, Mama-Taxis."],["jan","Ben! Da bist du ja! Wo warst du denn die ganze Zeit? Heute Abend zocken wir zusammen!"],["erz","Ende von Kapitel 1. Zeig Papa deinen Gutschein unter „Fragmente“!"]];
+  st.loc="school";locScene();fog(.98);setTimeout(()=>fog(0),1500);
+  L.forEach((l,i)=>setTimeout(()=>{addLog(l[0],l[1]);if(i===L.length-1){progress();renderChapters()}},900+i*1600));
+};
+
+/* ================= Kapitel ================= */
+const renderChapters=()=>{
+  const C=[{n:"P",t:"Prolog: Montagmorgen",s:pDone()?"Geschafft ✓":"Gerade dabei",c:pDone()?"fin":"cur"},{n:"1",t:"Kapitel 1: Der Nebel",s:st.ending?"Geschafft ✓":pDone()?`${st.got} von 8 Fragmenten`:"Nach dem Prolog",c:st.ending?"fin":pDone()?"cur":"lock"},{n:"2",t:"Kapitel 2: ???",s:"Kommt bald",c:"lock"}];
+  $("#clist").innerHTML=C.map(c=>`<button class="cc ${c.c}" data-chap="${c.c}"><span class="n">${c.c==="lock"?"🔒":c.n}</span><span style="flex:1"><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span></button>`).join("");
+};
+
+/* ================= Papa-Bereich ================= */
+const papaGo=()=>{if($("#papaIn").value.trim()===PAPA){$("#papaGate").hidden=true;$("#papaTools").hidden=false;$("#papaIn").value="";
+  $("#codeList").innerHTML=[["Papa-Code (Sperre, Papa-Bereich)",PAPA],["Badezimmer: Duschen",CODES.bad],["Küche: Spülmaschine",CODES.ku],["Turnhalle: Marcos Nachricht",CODES.th],["Weihnachtsmarkt: Selfie mit Lara",CODES.xm]].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
+  $("#enShow").firstChild.textContent="Englisch-Wörter anzeigen: "+(st.showEn?"an":"aus")}
+  else{$("#papaIn").value="";toast("Falscher Code")}};
+$("#papaGo").onclick=papaGo;$("#papaIn").onkeydown=e=>{if(e.key==="Enter")papaGo()};
+$("#enShow").onclick=e=>{st.showEn=!st.showEn;save();e.currentTarget.firstChild.textContent="Englisch-Wörter anzeigen: "+(st.showEn?"an":"aus")};
+$("#unlockNow").onclick=()=>{st.lockUntil=0;save();tick();toast("Sperre aufgehoben")};
+$("#demoAll").onclick=()=>{st.got=8;st.done.kz=true;save();renderPz();renderMap();toast("Test: alle Fragmente + Kinderzimmer")};
+$("#skipProlog").onclick=()=>{st.i=S.length-1;st.got=Math.max(st.got,1);st.done.tt=true;save();closeAll();boot();toast("Prolog übersprungen")};
+$("#restart").onclick=()=>{st=fresh();mix();save();closeAll();renderPz();boot();toast("Spiel startet neu")};
+$("#pzFile").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const N=600,c=document.createElement("canvas");c.width=c.height=N;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,N,N);img=c.toDataURL("image/jpeg",.85);try{localStorage.setItem("benPzImg",img)}catch(x){}toast("Neues Puzzle-Bild gesetzt!");renderPz()};im.src=r.result};
+  r.readAsDataURL(f);ev.target.value=""});
+$("#pzReset").onclick=()=>{img=null;try{localStorage.removeItem("benPzImg")}catch(x){}toast("Standardbild wieder da");renderPz()};
+
+/* ================= Sheets & Navigation ================= */
+const closeAll=()=>{document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"));$("#scrim").classList.remove("on")};
+const open=(id,keep)=>{closeAll();
+  if(id==="map"){mapView=pDone()?st.loc:"school";renderMap()}
+  if(id==="papa"){$("#papaGate").hidden=false;$("#papaTools").hidden=true}
+  if(id==="chapters")renderChapters();
+  $("#"+id).classList.add("on");$("#scrim").classList.add("on")};
+document.addEventListener("click",ev=>{
+  const o=ev.target.closest("[data-open]");if(o){open(o.dataset.open);return}
+  if(ev.target.closest("[data-close]")||ev.target.id==="scrim"){closeAll();return}
+  const v=ev.target.closest("[data-view]");if(v){mapView=v.dataset.view;renderMap();return}
+  const pl=ev.target.closest("[data-place]");if(pl){travel(pl.dataset.place);return}
+  const r=ev.target.closest("[data-room]");if(r){enterRoom(r.dataset.room);return}
+  const c=ev.target.closest("[data-chap]");if(c){toast(c.dataset.chap==="lock"?"Noch verschlossen!":c.dataset.chap==="fin"?"Schon geschafft ✓":"Da bist du gerade");return}
+});
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape")closeAll();
+  if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&(ev.target.classList.contains("room")||ev.target.classList.contains("place"))){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+});
+$("#readAll").onclick=()=>{st.auto=!st.auto;save();setAuto();if(!st.auto){try{synth&&synth.cancel()}catch(x){}}};
+$("#goMain").onclick=()=>$("#pMain").scrollIntoView({behavior:"smooth",inline:"start"});
+
+/* ================= Start ================= */
+const boot=()=>{
+  flow.innerHTML="";scene("night");$("#eyes").className="eyes";
+  for(let k=0;k<st.i&&k<S.length;k++){const s=S[k];if(s.t==="scene")scene(s.s);else if(s.t==="say")addSay(s,false);else doneCard(s.k)}
+  if(st.i===0)advance(false);
+  else if(st.i<S.length&&S[st.i].t==="act"){nextWrap.hidden=true;addAct(S[st.i].k)}
+  else if(st.i<S.length&&S[st.i].t==="scene")advance(false);
+  else nextWrap.hidden=st.i>=S.length;
+  st.log.forEach(s=>addSay(s,false));
+  if(pDone())locScene();
+  renderBars();progress();setAuto();down();
+};
+renderPz();boot();
+if(st.lockUntil&&st.lockUntil>Date.now())lockOn();
+}
+</script>
+</body>
+</html>
