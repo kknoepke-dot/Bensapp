@@ -287,6 +287,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .papalink{margin-top:18px;width:100%;padding:10px;border:2px dashed #b9bdd0;border-radius:12px;color:var(--soft);font-size:14px}
 .ptools{display:grid;gap:10px}
 .ptools .btn{font-size:16px;min-height:46px;cursor:pointer}
+.vbox{display:grid;gap:8px;padding:12px;border:3px solid var(--ink);border-radius:12px;background:#f3f5fb}
+.vbox b{font-family:"Lilita One";font-weight:400;font-size:18px}
+.vbox select{min-height:46px;font:inherit;font-size:16px;border:3px solid var(--ink);border-radius:10px;padding:0 10px;background:#fff;width:100%}
+.vbox label{display:flex;align-items:center;gap:10px;font-size:15px}
+.vbox input[type=range]{flex:1;accent-color:var(--pink);height:28px}
+.vbox .val{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.vbox .btn{font-size:16px;min-height:44px}
 .codes{width:100%;border-collapse:collapse;font-size:15px}
 .codes td{padding:6px 4px;border-bottom:1px solid #e3e5ef}
 .codes td:last-child{text-align:right;font-family:"Lilita One";font-size:18px;white-space:nowrap}
@@ -313,6 +320,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .lock .pc input{width:120px;min-height:44px;font-size:18px;text-align:center;border:3px solid var(--ink);border-radius:10px;color:var(--ink)}
 .lock .pc .btn{font-size:15px;min-height:44px;padding:0 12px}
 .lock small{font-size:13px;color:#a9a8e0}
+.fpop{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(13,10,50,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fpop.on{display:flex;animation:pop .35s}
+.fpop svg{animation:fl 2.4s ease-in-out infinite;filter:drop-shadow(0 0 24px #22d3ff)}
+.fpop h2{font-size:clamp(34px,11vw,46px);color:var(--yel);-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 #000;transform:rotate(-3deg)}
+.fpop p{margin:0;color:#fff;font-size:19px}
+.fpop .row .btn{font-size:18px}
 .toast{position:absolute;left:50%;bottom:24px;z-index:70;transform:translate(-50%,40px) rotate(-1deg);opacity:0;background:var(--yel);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:10px 16px;border-radius:10px;font-size:15px;transition:.25s;pointer-events:none;width:max-content;max-width:90%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
 </style>
@@ -351,6 +364,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <div class="sh"><h2>Papa-Bereich</h2><button class="x" data-close aria-label="Schließen">✕</button></div>
   <div id="papaGate" class="mbody"><p>Nur für Papa. Bitte Papa-Code eingeben.</p><div class="inrow"><input id="papaIn" type="password" inputmode="numeric" aria-label="Papa-Code"><button class="btn" id="papaGo"><span>Öffnen</span></button></div></div>
   <div id="papaTools" class="ptools" hidden>
+    <div class="vbox"><b>Stimme Deutsch</b><select id="vDe" aria-label="Deutsche Stimme"></select><label>Tempo <input type="range" id="rDe" min="0.5" max="1.2" step="0.05"><span class="val" id="rDeV"></span></label><button class="btn alt" id="tDe"><span>Probe hören</span></button></div>
+    <div class="vbox"><b>Stimme Englisch</b><select id="vEn" aria-label="Englische Stimme"></select><label>Tempo <input type="range" id="rEn" min="0.4" max="1.1" step="0.05"><span class="val" id="rEnV"></span></label><button class="btn alt" id="tEn"><span>Probe hören</span></button></div>
     <table class="codes"><tbody id="codeList"></tbody></table>
     <label class="btn alt" for="pzFile"><span>Puzzle-Bild wählen</span></label>
     <input type="file" id="pzFile" accept="image/*" hidden>
@@ -383,6 +398,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <p>Alleine. Ohne Freunde. Die Mission ist so lange gesperrt. Jan muss warten!</p>
   <div class="pc"><input id="pcIn" type="password" inputmode="numeric" placeholder="Papa-Code" aria-label="Papa-Code"><button class="btn alt" id="pcBtn"><span>Freigeben</span></button></div>
   <small>Nur Papa kann die Sperre früher aufheben.</small>
+</div>
+
+<div class="fpop" id="fpop" role="alert">
+  <svg width="150" height="170" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1 17 8 9 19 1 8Z" fill="#22d3ff" stroke="#fff" stroke-width=".8"/><path d="M9 1 1 8h8Z" fill="#fff" opacity=".7"/></svg>
+  <h2 id="fpT">Fragment gefunden!</h2>
+  <p id="fpS">Puzzleteil 2 von 8</p>
+  <div class="row"><button class="btn" id="fpLook"><span>Puzzle ansehen</span></button><button class="btn alt" id="fpOk"><span>Weiter</span></button></div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -562,11 +584,11 @@ const DE_Q=[
   {q:"Im Märchen „Der Froschkönig“: Was fällt der Königstochter in den Brunnen?",a:["kugel"]},
   {q:"Im Märchen „Rumpelstilzchen“: Was soll die Müllerstochter aus Stroh spinnen?",a:["gold"]}
 ];
-const MA_T=[{t:"7 · 8 − 47",r:9},{t:"144 : 12 − 8",r:4},{t:"(15 + 6) : 3",r:7}];
-const EN_W=[["dog","Hund"],["school","Schule"],["friend","Freund"],["house","Haus"],["apple","Apfel"],["book","Buch"],["water","Wasser"],["tree","Baum"],["red","rot"],["fog","Nebel"]];
+const MA_T=[{t:"20.555.257 : 21.569"},{t:"785.868 : 65.489"}];const MA_CODE="12359";
+const EN_W=[["living room","Wohnzimmer"],["kitchen","Küche"],["bathroom","Badezimmer"],["shower","Dusche"],["fridge","Kühlschrank"],["cooker","Herd"],["lamp","Lampe"],["wardrobe","Kleiderschrank"],["armchair","Sessel"],["carpet","Teppich"],["headphones","Kopfhörer"],["idea","Idee"],["expensive","teuer"],["fast","schnell"],["to sleep","schlafen"],["dream","Traum"],["hoodie","Kapuzenpulli"],["window","Fenster"],["playground","Schulhof"],["gym","Turnhalle"]];
 const EN_PER=5;
-const TT=["Tief durchatmen.","Kurz zum Handtuch gehen und Ruhe reinbringen.","Nur an den nächsten Ball denken.","Meinen Plan spielen, nicht den Spielstand."];
-const KZ={q:"Auf Bens Schreibtisch liegt ein Zettel: „Ich habe Tasten, aber kein Schloss. Ich habe eine Leertaste, aber keinen Raum. Was bin ich?“",a:["tastatur","keyboard"]};
+const TT=["Durchatmen.","Ruhe bewahren.","Aufschlagen.","Mein Spiel spielen."];
+const KZ={code:"MDQ LVW LP QHEHO",a:["jan ist im nebel"]};
 
 /* ================= Prolog ================= */
 const S=[
@@ -617,7 +639,7 @@ const S=[
 /* ================= Zustand ================= */
 const KEY="benAppV2";
 const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({i:0,got:0,order:shuffleArr([0,1,2,3,4,5,6,7]),pos:null,wrong:0,auto:false,mode:"collect",moves:0,loc:"school",log:[],done:{},active:null,deI:0,thPhase:0,xm:0,lockUntil:0,showEn:false,ending:false});
+const fresh=()=>({i:0,got:0,order:shuffleArr([0,1,2,3,4,5,6,7]),pos:null,wrong:0,auto:false,mode:"collect",moves:0,loc:"school",log:[],done:{},active:null,deI:0,thPhase:0,xm:0,lockUntil:0,showEn:false,ending:false,vDe:"",vEn:"",rDe:.95,rEn:.7});
 let st=null;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!Array.isArray(st.order))st=fresh();
@@ -628,16 +650,17 @@ let tt;
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2400)};
 
 /* ================= Vorlesen ================= */
-const synth=window.speechSynthesis;let vDe=null,vEn=null;
-const pickVoice=()=>{try{const v=synth.getVoices();
-  vDe=v.find(x=>/^de/i.test(x.lang)&&/Anna|Petra|Helena|Markus|Google/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null;
-  vEn=v.find(x=>/^en-(US|GB)/i.test(x.lang)&&/Samantha|Daniel|Karen|Google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
-if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const synth=window.speechSynthesis;let vDe=null,vEn=null,voices=[];
+const pickVoice=()=>{try{voices=synth.getVoices();
+  const by=n=>n&&voices.find(x=>x.name===n);
+  vDe=by(st.vDe)||voices.find(x=>/^de/i.test(x.lang)&&/Premium|Erweitert|Enhanced/i.test(x.name))||voices.find(x=>/^de/i.test(x.lang)&&/Anna|Petra|Helena|Markus/i.test(x.name))||voices.find(x=>/^de/i.test(x.lang))||null;
+  vEn=by(st.vEn)||voices.find(x=>/^en-(US|GB)/i.test(x.lang)&&/Premium|Enhanced/i.test(x.name))||voices.find(x=>/^en-(US|GB)/i.test(x.lang)&&/Samantha|Ava|Daniel|Karen/i.test(x.name))||voices.find(x=>/^en/i.test(x.lang))||null;
+  if(typeof fillVoices==="function")fillVoices()}catch(e){}};
 const speak=(t,btn,lang)=>{
   if(!synth){if(btn)toast("Vorlesen geht hier nicht, in Safari schon");return}
   try{synth.cancel();document.querySelectorAll(".say.on").forEach(b=>b.classList.remove("on"));
-    const u=new SpeechSynthesisUtterance(t.replace(/…/g,", "));u.lang=lang||"de-DE";u.rate=lang?.85:.95;const v=lang?vEn:vDe;if(v)u.voice=v;
-    u.onend=()=>btn&&btn.classList.remove("on");synth.speak(u);btn&&btn.classList&&btn.classList.add("on")}catch(e){}
+    const u=new SpeechSynthesisUtterance(t.replace(/…/g,", "));u.lang=lang||"de-DE";u.rate=lang?(st.rEn||.7):(st.rDe||.95);const v=lang?vEn:vDe;if(v){u.voice=v;u.lang=v.lang}
+    u.onend=()=>btn&&btn.classList&&btn.classList.remove("on");synth.speak(u);btn&&btn.classList&&btn.classList.add("on")}catch(e){}
 };
 const setAuto=()=>{$("#readAll").setAttribute("aria-pressed",st.auto?"true":"false");$("#readTxt").textContent="Vorlesen: "+(st.auto?"an":"aus")};
 
@@ -655,6 +678,7 @@ const flow=$("#flow"),feed=$("#feed"),nextWrap=$("#nextWrap");
 const down=()=>requestAnimationFrame(()=>feed.scrollTo({top:feed.scrollHeight,behavior:"smooth"}));
 const spk='<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const addSay=(s,live)=>{
+  if(s.w==="loot"){const l=document.createElement("div");l.className="loot";l.innerHTML=s.n?lootHTML(s.n):`<svg width="30" height="34" viewBox="0 0 22 26"><rect x="2" y="11" width="18" height="13" rx="3" fill="#ffd400" stroke="#fff" stroke-width="2"/><path d="M6 11V7a5 5 0 0 1 10 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg><span><span class="lil">Puzzle-Schloss offen!</span><small>Sobald alle 8 Teile da sind, kann Ben schieben</small></span>`;flow.appendChild(l);if(live&&st.auto)speak(s.n?`Fragment gefunden! Puzzleteil ${s.n} von 8.`:"Das Puzzle-Schloss ist offen!");return}
   const p=people[s.w]||people.erz,d=document.createElement("div");
   d.className="msg"+(s.w==="fee"?" fairy":"");
   d.innerHTML=`<span class="ava"><svg viewBox="0 0 100 100"><use href="#${p.h}"/></svg></span><div class="bub"><span class="who" style="--c:${p.c}">${esc(p.n)}</span><p>${esc(s.x)}</p><button class="say" aria-label="Vorlesen">${spk}</button></div>`;
@@ -841,19 +865,26 @@ const R={
   de(){
     if(st.deI>=DE_Q.length){complete("de");return}
     const q=DE_Q[st.deI];
-    H(`<span class="mtag">Beispiel-Fragen · Papa sucht die echten Märchen aus</span><p>Im Deutschraum liegt ein dickes Märchenbuch. Ein paar Seiten fehlen! Finde die Antworten heraus. Du darfst googeln oder eine KI fragen.</p><span class="qnum">Frage ${st.deI+1} von ${DE_Q.length}</span>`);
+    H(`<p>Im Deutschraum liegt ein dickes Märchenbuch. Ein paar Seiten fehlen! Finde die Antworten heraus. Du darfst googeln oder eine KI fragen.</p><span class="qnum">Frage ${st.deI+1} von ${DE_Q.length}</span>`);
     mBody.appendChild(textCheck(q.q,q.a,()=>{st.deI++;save();toast("Richtig!");setTimeout(R.de,700)}));
   },
   ma(){
-    H(`<span class="mtag">Beispiel-Aufgaben · Papa setzt die echten ein</span><p>An der Tafel stehen drei Aufgaben, an der Tür hängt ein Zahlenschloss. Jedes Ergebnis ist eine Ziffer. Ohne KI rechnen!</p>`+MA_T.map((t,i)=>`<div class="task"><span>${"ABC"[i]}: ${esc(t.t)} =</span><b>?</b></div>`).join("")+`<p>Code fürs Schloss: Ziffer A, dann B, dann C.</p>`);
-    mBody.appendChild(textCheck("Welcher Code öffnet das Schloss?",[MA_T.map(t=>t.r).join("")],()=>complete("ma"),"3 Ziffern"));
+    const bulb='<svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg>';
+    H(`<p>An der Tafel stehen zwei Aufgaben, an der Tür hängt ein Zahlenschloss mit 5 Stellen. Die Ergebnisse öffnen das Schloss. Ohne KI rechnen!</p>`+MA_T.map((t,i)=>`<div class="task"><span>${"AB"[i]}: ${esc(t.t)} =</span><b>?</b></div>`).join("")+`<div class="inrow"><input inputmode="numeric" autocomplete="off" placeholder="5-stelliger Code" aria-label="Code"><button class="btn"><span>Prüfen</span></button></div><div class="maHint"></div>`);
+    const inp=mBody.querySelector("input"),hb=mBody.querySelector(".maHint");
+    const hint=()=>{if((st.maWrong||0)>=5)hb.innerHTML=`<div class="hint">${bulb}<span>Die Ziffern wollen ordentlich in einer Reihe stehen.</span></div>`};
+    hint();
+    const chk=()=>{const v=inp.value.replace(/\D/g,"");if(!v)return;
+      if(v===MA_CODE){inp.disabled=true;complete("ma")}
+      else{st.maWrong=(st.maWrong||0)+1;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");inp.value="";toast("Das Schloss bleibt zu …");hint()}};
+    mBody.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
   },
   en(){
     let page=0;
     const pages=[];for(let i=0;i<EN_W.length;i+=EN_PER)pages.push(EN_W.slice(i,i+EN_PER));
     const draw=()=>{
       const words=pages[page],left=shuffleArr(words),right=shuffleArr(words);let sel=null,left_ok=0;
-      H(`<span class="mtag">Beispiel-Vokabeln · Papa schickt die echten</span><p>Tippe links auf den Lautsprecher, hör genau hin und tippe rechts das richtige deutsche Wort. Ein Fehler, und alles fängt von vorne an!</p><div class="pages-ind">${pages.map((_,i)=>`<i class="${i<page?"ok":i===page?"on":""}"></i>`).join("")}</div><div class="match"><div class="mcol">${left.map(w=>`<button class="mb en" data-en="${esc(w[0])}">${spk}${st.showEn||!synth?`<span>${esc(w[0])}</span>`:""}</button>`).join("")}</div><div class="mcol">${right.map(w=>`<button class="mb de" data-de="${esc(w[1])}">${esc(w[1])}</button>`).join("")}</div></div>`);
+      H(`<span class="mtag">Vokabeln aus deinem Englischbuch</span><p>Tippe links auf den Lautsprecher, hör genau hin und tippe rechts das richtige deutsche Wort. Ein Fehler, und alles fängt von vorne an!</p><div class="pages-ind">${pages.map((_,i)=>`<i class="${i<page?"ok":i===page?"on":""}"></i>`).join("")}</div><div class="match"><div class="mcol">${left.map(w=>`<button class="mb en" data-en="${esc(w[0])}">${spk}${st.showEn||!synth?`<span>${esc(w[0])}</span>`:""}</button>`).join("")}</div><div class="mcol">${right.map(w=>`<button class="mb de" data-de="${esc(w[1])}">${esc(w[1])}</button>`).join("")}</div></div>`);
       mBody.querySelectorAll(".mb.en").forEach(b=>b.onclick=()=>{mBody.querySelectorAll(".mb.en").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b;speak(b.dataset.en,null,"en-US")});
       mBody.querySelectorAll(".mb.de").forEach(b=>b.onclick=()=>{
         if(!sel){toast("Erst links ein Wort anhören!");return}
@@ -887,8 +918,14 @@ const R={
     mBody.appendChild(codeCard("ku","Spülmaschinen-Code von Papa",()=>complete("ku")));
   },
   kz(){
-    H(`<span class="mtag">Platzhalter · Papa denkt sich noch ein kniffliges Rätsel aus</span><p>In Bens Zimmer ist irgendwas anders. Auf dem Schreibtisch liegt ein Zettel. Wer das Rätsel löst, öffnet das Schloss am Puzzle.</p>`);
-    mBody.appendChild(textCheck(KZ.q,KZ.a,()=>complete("kz")));
+    H(`<p>In Bens Zimmer ist irgendwas anders. Auf dem Schreibtisch liegt ein Zettel in einer seltsamen Geheimschrift. Wer sie knackt, öffnet das Schloss am Puzzle.</p><div class="note" style="text-align:center"><span class="morse" style="font-family:'Lilita One';letter-spacing:.08em;font-size:30px;white-space:normal">${KZ.code}</span></div><div class="inrow"><input autocomplete="off" placeholder="Die geheime Botschaft" aria-label="Lösung"><button class="btn"><span>Prüfen</span></button></div><div class="kzHint"></div>`);
+    const inp=mBody.querySelector("input"),hb=mBody.querySelector(".kzHint");
+    const bulb='<svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg>';
+    const hints=()=>{const w=st.kzWrong||0;hb.innerHTML=(w>=2?`<div class="hint">${bulb}<span>Jeder Buchstabe ist um ein paar Stellen im Alphabet verrutscht.</span></div>`:"")+(w>=4?`<div class="hint" style="margin-top:10px">${bulb}<span>Probier mal: jeden Buchstaben 3 Stellen zurück. Aus D wird A.</span></div>`:"")};
+    hints();
+    const norm=s=>s.toLowerCase().replace(/[^a-zäöüß ]/g,"").replace(/\s+/g," ").trim();
+    const chk=()=>{const v=norm(inp.value);if(!v)return;if(KZ.a.includes(v)){inp.disabled=true;complete("kz")}else{st.kzWrong=(st.kzWrong||0)+1;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");toast("Noch nicht geknackt!");hints()}};
+    mBody.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
   },
   xm(){
     H(`<p>Die Innenstadt ist offen, und auf dem Weihnachtsmarkt leuchten die Buden.</p><div class="qbox">Überrede deine Schwester Lara, mit dir auf den Weihnachtsmarkt zu gehen. Macht dort zusammen ein Selfie und schickt es Papa.</div><p>Diese Mission läuft nebenher. Du kannst in der Zwischenzeit andere Missionen spielen.</p>`);
@@ -896,7 +933,7 @@ const R={
   }
 };
 const openMission=id=>{$("#msTitle").textContent=MS[id].n;R[id]();open("ms",true)};
-const AFTER={de:["ben","Märchen-Profi! Wer hätte das gedacht."],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["erz","Klack! Das Schloss am Puzzle springt auf. Sobald alle 8 Teile da sind, kann Ben schieben."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const AFTER={de:["ben","Märchen-Profi! Wer hätte das gedacht."],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
 const complete=id=>{
   if(st.done[id])return;
   st.done[id]=true;if(st.active===id)st.active=null;if(id==="xm")st.xm=2;
@@ -904,7 +941,11 @@ const complete=id=>{
   save();
   H(`<div class="trap"><div class="flupp">Geschafft!</div>${MS[id].frag?`<div class="loot">${lootHTML(st.got)}</div>`:`<p>Das Puzzle-Schloss ist offen!</p>`}<button class="btn" data-close><span>Weiter</span></button></div>`);
   addLog(AFTER[id][0],AFTER[id][1]);
-  if(MS[id].frag)toast(`Fragment ${st.got} von 8!`);
+  const ls={w:"loot",n:MS[id].frag?st.got:0};st.log.push(ls);save();addSay(ls,true);down();
+  setTimeout(()=>{closeAll();
+    $("#fpT").textContent=MS[id].frag?"Fragment gefunden!":"Schloss geknackt!";
+    $("#fpS").textContent=MS[id].frag?(st.got>=8?"Puzzleteil 8 von 8. Alle Teile sind da!":`Puzzleteil ${st.got} von 8. Noch ${8-st.got} fehlen.`):"Das Puzzle-Schloss ist offen!";
+    $("#fpop").classList.add("on")},900);
   renderPz(!!MS[id].frag);checkCity();renderBars();progress();renderMap();
 };
 const checkCity=()=>{
@@ -928,6 +969,9 @@ const renderBars=()=>{
 };
 $("#actBar").onclick=()=>st.active&&openMission(st.active);
 $("#pinBar").onclick=()=>openMission("xm");
+
+$("#fpOk").onclick=()=>$("#fpop").classList.remove("on");
+$("#fpLook").onclick=()=>{$("#fpop").classList.remove("on");open("frags")};
 
 /* ================= Wohnzimmer-Falle ================= */
 const openSw=()=>{
@@ -989,7 +1033,7 @@ const renderChapters=()=>{
 };
 
 /* ================= Papa-Bereich ================= */
-const papaGo=()=>{if($("#papaIn").value.trim()===PAPA){$("#papaGate").hidden=true;$("#papaTools").hidden=false;$("#papaIn").value="";
+const papaGo=()=>{if($("#papaIn").value.trim()===PAPA){$("#papaGate").hidden=true;$("#papaTools").hidden=false;pickVoice();fillVoices();$("#papaIn").value="";
   $("#codeList").innerHTML=[["Papa-Code (Sperre, Papa-Bereich)",PAPA],["Badezimmer: Duschen",CODES.bad],["Küche: Spülmaschine",CODES.ku],["Turnhalle: Marcos Nachricht",CODES.th],["Weihnachtsmarkt: Selfie mit Lara",CODES.xm]].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
   $("#enShow").firstChild.textContent="Englisch-Wörter anzeigen: "+(st.showEn?"an":"aus")}
   else{$("#papaIn").value="";toast("Falscher Code")}};
@@ -1025,6 +1069,21 @@ document.addEventListener("keydown",ev=>{
 });
 $("#readAll").onclick=()=>{st.auto=!st.auto;save();setAuto();if(!st.auto){try{synth&&synth.cancel()}catch(x){}}};
 $("#goMain").onclick=()=>$("#pMain").scrollIntoView({behavior:"smooth",inline:"start"});
+
+/* Stimmen-Auswahl */
+var fillVoices=()=>{
+  const de=voices.filter(x=>/^de/i.test(x.lang)),en=voices.filter(x=>/^en/i.test(x.lang));
+  const opt=(list,cur)=>list.length?list.map(x=>`<option value="${esc(x.name)}" ${cur&&cur.name===x.name?"selected":""}>${esc(x.name)} (${esc(x.lang)})</option>`).join(""):`<option value="">Keine Stimme gefunden</option>`;
+  $("#vDe").innerHTML=opt(de,vDe);$("#vEn").innerHTML=opt(en,vEn);
+  $("#rDe").value=st.rDe;$("#rEn").value=st.rEn;$("#rDeV").textContent=Math.round(st.rDe*100)+" %";$("#rEnV").textContent=Math.round(st.rEn*100)+" %";
+};
+$("#vDe").onchange=e=>{st.vDe=e.target.value;save();pickVoice()};
+$("#vEn").onchange=e=>{st.vEn=e.target.value;save();pickVoice()};
+$("#rDe").oninput=e=>{st.rDe=+e.target.value;save();$("#rDeV").textContent=Math.round(st.rDe*100)+" %"};
+$("#rEn").oninput=e=>{st.rEn=+e.target.value;save();$("#rEnV").textContent=Math.round(st.rEn*100)+" %"};
+$("#tDe").onclick=()=>speak("Hallo Ben! Ich bin deine Erzähler-Stimme. Wo steckt nur Jan?");
+$("#tEn").onclick=()=>speak("living room. kitchen. headphones.",null,"en-US");
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
 
 /* ================= Start ================= */
 const boot=()=>{
