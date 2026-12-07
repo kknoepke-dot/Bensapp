@@ -955,7 +955,7 @@ const R={
     mBody.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
   },
   mu(){
-    H(`<p>Im Musikraum leuchtet ein großes Tastenfeld. Es spielt Töne vor. Tippe sie in der gleichen Reihenfolge nach! Jede Runde kommt ein Ton dazu. Schaffst du 10 Töne am Stück?</p><div class="simon"><div class="sgrid">${[0,1,2,3].map(k=>`<button class="pad p${k}" data-p="${k}" aria-label="Ton ${k+1}" disabled></button>`).join("")}<div class="scenter"><b id="sRound">0</b><small>von 10</small></div></div></div><div class="row"><button class="btn" id="sStart"><span>Start</span></button></div><p class="small" id="sTxt">Ein Fehler, und alles geht von vorne los. Ton anmachen!</p>`);
+    H(`<p>Im Musikraum leuchtet ein großes Tastenfeld. Es spielt Töne vor. Tippe sie in der gleichen Reihenfolge nach! Jede Runde kommt ein Ton dazu. Schaffst du 12 Töne am Stück?</p><div class="simon"><div class="sgrid">${[0,1,2,3].map(k=>`<button class="pad p${k}" data-p="${k}" aria-label="Ton ${k+1}" disabled></button>`).join("")}<div class="scenter"><b id="sRound">0</b><small>von 12</small></div></div></div><div class="row"><button class="btn" id="sStart"><span>Start</span></button></div><p class="small" id="sTxt">Ein Fehler, und alles geht von vorne los. Ton anmachen!</p>`);
     const pads=[...mBody.querySelectorAll(".pad")],F=[329.63,440,554.37,659.25];
     let ac=null,seq=[],round=0,idx=0,busy=true;
     const tone=(k,ms)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
@@ -968,14 +968,14 @@ const R={
       const gap=Math.max(330,620-round*25);
       seq.slice(0,round).forEach((k,n)=>setTimeout(()=>flash(k,gap*.7),500+n*gap));
       setTimeout(()=>{idx=0;setBusy(false);mBody.querySelector("#sTxt").textContent="Jetzt du!"},500+round*gap)};
-    const startGame=()=>{seq=Array.from({length:10},()=>Math.floor(Math.random()*4));round=1;mBody.querySelector("#sStart").hidden=true;play()};
+    const startGame=()=>{seq=Array.from({length:12},()=>Math.floor(Math.random()*4));round=1;mBody.querySelector("#sStart").hidden=true;play()};
     mBody.querySelector("#sStart").onclick=startGame;
     pads.forEach(p=>p.onclick=()=>{if(busy)return;const k=+p.dataset.p;flash(k,260);
       if(k!==seq[idx]){setBusy(true);tone(-1,500);pads.forEach(x=>x.classList.add("err"));mBody.querySelector("#sTxt").textContent="Falsch! Alles von vorne …";
         setTimeout(()=>{pads.forEach(x=>x.classList.remove("err"));startGame()},1600);return}
       idx++;
       if(idx===round){setBusy(true);
-        if(round===10){mBody.querySelector("#sRound").textContent=10;setTimeout(()=>complete("mu"),700);return}
+        if(round===12){mBody.querySelector("#sRound").textContent=12;setTimeout(()=>complete("mu"),700);return}
         round++;setTimeout(play,700)}});
   },
   en(){
@@ -1048,7 +1048,7 @@ const openMission=id=>{$("#msTitle").textContent=MS[id].n;
     $("#goSearch").onclick=()=>{st.seen[id]=true;save();L.forEach(l=>addLog(l[0],l[1],false));R[id]()};
   }else R[id]();
   open("ms",true)};
-const AFTER={de:["ben","Märchen, Gedichte, Pronomen und Politik. Deutsch-Profi! Wer hätte das gedacht."],mu:["ben","Zehn Töne am Stück! … Aber sonst war hier nichts Besonderes. Weiter geht's!"],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const AFTER={de:["ben","Märchen, Gedichte, Pronomen und Politik. Deutsch-Profi! Wer hätte das gedacht."],mu:["ben","Zwölf Töne am Stück! … Aber sonst war hier nichts Besonderes. Weiter geht's!"],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
 const ENTER={
   de:[["ben","Vielleicht ist Jan ja oben in der Deutschklasse. Der muss doch irgendwo hier sein!"],["ben","Leer. Warum ist hier keiner?"]],
   en:[["ben","Jan? Hello? … Nicht mal unsere Englischlehrerin ist da."]],
