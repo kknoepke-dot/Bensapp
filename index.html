@@ -639,7 +639,7 @@ const EN_W=[["living room","Wohnzimmer"],["garden","Garten"],["bathroom","Badezi
 const EN_PAGES=4,EN_EYE=3;
 const EN_PER=5;
 const TT=["Durchatmen.","Ruhe bewahren.","Aufschlagen.","Mein Spiel spielen."];
-const KZ={code:"MDQ LVW LP QHEHO",a:["jan ist im nebel"]};
+const KZ={code:"MDQ LVW LP QHEHO",a:["jan ist im nebel"],num:"915"};
 
 /* ================= Prolog ================= */
 const S=[
@@ -921,12 +921,27 @@ const R={
     mBody.appendChild(textCheck(q.q,q.a,()=>{st.deI++;save();toast("Richtig!");setTimeout(R.de,700)}));
   },
   deKey(){
-    H(`<span class="qnum">Teil 2 · Der Schlüssel</span><p>Das Märchenbuch ist verschlossen. Irgendwo im Klassenzimmer liegt ein kleiner goldener Schlüssel. Tippe ihn an!</p><div class="wim"><svg viewBox="0 0 360 300" id="wimSvg" aria-label="Wimmelbild Klassenzimmer"><use href="#wimArt"/><g class="wkey" id="wKey" transform="translate(296 118) rotate(-24)"><circle r="18" fill="transparent"/><circle cx="-5" cy="0" r="4" fill="none" stroke="#c98d17" stroke-width="2.4"/><path d="M-1 0h12M7 0v4M10 0v3" stroke="#c98d17" stroke-width="2.4" stroke-linecap="round"/></g></svg></div><p class="small" id="wimTxt">Tipp: Schau genau hin. Er ist richtig klein.</p>`);
-    let miss=0;
-    mBody.querySelector("#wimSvg").onclick=e=>{
-      if(e.target.closest("#wKey")){mBody.querySelector("#wKey").classList.add("found");toast("Schlüssel gefunden!");setTimeout(()=>complete("de"),900);return}
-      miss++;mBody.querySelector("#wimTxt").textContent=miss<6?"Hier ist kein Schlüssel. Weitersuchen!":"Kleiner Tipp: Bücher verstecken gern Dinge …";
-    };
+    const PR=["ich","du","er","sie","es","wir","ihr"];
+    const Q2=[
+      {q:"Wer schrieb das Gedicht „Das Lied von der Glocke“?",a:["schiller"]},
+      {q:"Schreibe 4 Personalpronomen auf (mit Leerzeichen dazwischen).",pr:true},
+      {q:"Wer war Angela Merkel? Welches Amt hatte sie?",a:["kanzlerin"]},
+      {q:"Und was machte Angela Merkel immer mit ihren Händen?",a:["raute"]}
+    ];
+    const k=st.de2I||0;
+    if(k>=Q2.length){complete("de");return}
+    const q=Q2[k];
+    H(`<p>Das Märchenbuch ist geschafft, aber die Tafel will noch mehr wissen. Googeln ist erlaubt!</p><span class="qnum">Teil 2 · Frage ${k+1} von ${Q2.length}</span>`);
+    const next=()=>{st.de2I=k+1;save();toast("Richtig!");setTimeout(R.deKey,700)};
+    if(!q.pr){mBody.appendChild(textCheck(q.q,q.a,next));return}
+    const w=document.createElement("div");w.className="mbody";
+    w.innerHTML=`<div class="qbox">${esc(q.q)}</div><div class="inrow"><input autocomplete="off" autocapitalize="none" placeholder="z. B. … … … …" aria-label="Personalpronomen"><button class="btn"><span>Prüfen</span></button></div>`;
+    const inp=w.querySelector("input");
+    const chk=()=>{const words=[...new Set(inp.value.toLowerCase().split(/[\s,;.]+/).filter(Boolean))];
+      if(words.length>=4&&words.every(x=>PR.includes(x)))next();
+      else{inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");toast(words.length<4?"Es müssen 4 verschiedene sein!":"Da ist was falsch dabei. Nochmal!")}};
+    w.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
+    mBody.appendChild(w);
   },
   ma(){
     const bulb='<svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -1010,13 +1025,13 @@ const R={
     mBody.appendChild(codeCard("ku","Spülmaschinen-Code von Papa",()=>complete("ku")));
   },
   kz(){
-    H(`<p>In Bens Zimmer ist irgendwas anders. Auf dem Schreibtisch liegt ein Zettel in einer seltsamen Geheimschrift. Wer sie knackt, öffnet das Schloss am Puzzle.</p><div class="note" style="text-align:center"><span class="morse" style="font-family:'Lilita One';letter-spacing:.08em;font-size:30px;white-space:normal">${KZ.code}</span></div><div class="inrow"><input autocomplete="off" placeholder="Die geheime Botschaft" aria-label="Lösung"><button class="btn"><span>Prüfen</span></button></div><div class="kzHint"></div>`);
+    H(`<p>In Bens Zimmer ist irgendwas anders. Auf dem Schreibtisch liegt ein Zettel in einer seltsamen Geheimschrift. Daneben hängt ein Schloss.</p><div class="note" style="text-align:center"><span class="morse" style="font-family:'Lilita One';letter-spacing:.08em;font-size:30px;white-space:normal">${KZ.code}</span></div><div class="qbox" style="font-size:16px">Auf dem Schloss steht: <b>Das Schloss braucht zwei Dinge. Das zweite liegt irgendwo in deinem echten Zimmer.</b></div><div class="inrow"><input autocomplete="off" placeholder="Beides zusammen eingeben" aria-label="Lösung"><button class="btn"><span>Prüfen</span></button></div><div class="kzHint"></div>`);
     const inp=mBody.querySelector("input"),hb=mBody.querySelector(".kzHint");
     const bulb='<svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg>';
     const hints=()=>{const w=st.kzWrong||0;hb.innerHTML=(w>=2?`<div class="hint">${bulb}<span>Jeder Buchstabe ist um ein paar Stellen im Alphabet verrutscht.</span></div>`:"")+(w>=4?`<div class="hint" style="margin-top:10px">${bulb}<span>Probier mal: jeden Buchstaben 3 Stellen zurück. Aus D wird A.</span></div>`:"")};
     hints();
-    const norm=s=>s.toLowerCase().replace(/[^a-zäöüß ]/g,"").replace(/\s+/g," ").trim();
-    const chk=()=>{const v=norm(inp.value);if(!v)return;if(KZ.a.includes(v)){inp.disabled=true;complete("kz")}else{st.kzWrong=(st.kzWrong||0)+1;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");toast("Noch nicht geknackt!");hints()}};
+    const norm=s=>s.toLowerCase().replace(/[^a-zäöüß0-9 ]/g," ").replace(/\s+/g," ").trim();
+    const chk=()=>{const v=norm(inp.value);if(!v)return;const rest=v.replace(KZ.num,"").replace(/\s+/g," ").trim();if(v.includes(KZ.num)&&KZ.a.includes(rest)){inp.disabled=true;complete("kz")}else{st.kzWrong=(st.kzWrong||0)+1;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");toast("Noch nicht geknackt!");hints()}};
     mBody.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
   },
   xm(){
@@ -1033,7 +1048,7 @@ const openMission=id=>{$("#msTitle").textContent=MS[id].n;
     $("#goSearch").onclick=()=>{st.seen[id]=true;save();L.forEach(l=>addLog(l[0],l[1],false));R[id]()};
   }else R[id]();
   open("ms",true)};
-const AFTER={de:["ben","Märchen-Profi und Schlüssel-Finder! Wer hätte das gedacht."],mu:["ben","Zehn Töne am Stück! … Aber sonst war hier nichts Besonderes. Weiter geht's!"],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const AFTER={de:["ben","Märchen, Gedichte, Pronomen und Politik. Deutsch-Profi! Wer hätte das gedacht."],mu:["ben","Zehn Töne am Stück! … Aber sonst war hier nichts Besonderes. Weiter geht's!"],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
 const ENTER={
   de:[["ben","Vielleicht ist Jan ja oben in der Deutschklasse. Der muss doch irgendwo hier sein!"],["ben","Leer. Warum ist hier keiner?"]],
   en:[["ben","Jan? Hello? … Nicht mal unsere Englischlehrerin ist da."]],
