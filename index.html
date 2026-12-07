@@ -29,6 +29,7 @@ h1,h2,h3,.lil{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-he
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,6 +163,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <svg class="scene" id="scBed" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#bedArt"/></svg>
   <svg class="scene off" id="scCity" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#cityArt"/></svg>
   <div class="night" id="night"></div>
+  <div class="fogEdge" id="fogEdge"></div>
   <div class="fog" id="fog"></div>
   <div class="top">
     <div class="me"><svg viewBox="0 0 100 100"><use href="#benHead"/></svg></div>
@@ -294,6 +296,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .vbox input[type=range]{flex:1;accent-color:var(--pink);height:28px}
 .vbox .val{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
 .vbox .btn{font-size:16px;min-height:44px}
+.wim{border:3px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+.wim svg{display:block;width:100%;height:auto;cursor:pointer}
+.wkey.found{animation:pulse .6s 3}
+.simon{display:grid;place-items:center}
+.sgrid{position:relative;width:min(100%,300px);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:var(--ink);border-radius:50%}
+.pad{border:3px solid #000;opacity:.55;transition:opacity .08s,filter .08s}
+.pad:disabled{cursor:default}
+.p0{background:var(--lime);border-radius:100% 8px 8px 8px}
+.p1{background:var(--pink);border-radius:8px 100% 8px 8px}
+.p2{background:var(--yel);border-radius:8px 8px 8px 100%}
+.p3{background:var(--cyan);border-radius:8px 8px 100% 8px}
+.pad.lit{opacity:1;filter:brightness(1.25) drop-shadow(0 0 14px #fff)}
+.pad.err{background:#5a1030}
+.scenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;background:var(--ink);border:4px solid #fff;display:grid;place-content:center;text-align:center;color:#fff}
+.scenter b{font-family:"Lilita One";font-weight:400;font-size:34px;line-height:1;color:var(--yel)}
+.scenter small{font-size:12px}
+.cell.keystone{display:grid;place-items:center;color:var(--yel);font-size:34px;animation:gl 1.4s ease-in-out infinite}
+.fogEdge{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.5s;background:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 45%,rgba(232,238,244,.85) 100%);animation:breathe 7s ease-in-out infinite alternate}
+@keyframes breathe{to{background-size:115% 115%;background-position:center}}
+.enrow{display:flex;gap:6px}
+.enrow .mb{flex:1;flex-direction:column;gap:2px}
+.enw{font-size:14px;min-height:0}
+.eye{flex:none;width:40px;border:3px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--ink)}
+.eye:disabled{opacity:.3}
 .codes{width:100%;border-collapse:collapse;font-size:15px}
 .codes td{padding:6px 4px;border-bottom:1px solid #e3e5ef}
 .codes td:last-child{text-align:right;font-family:"Lilita One";font-size:18px;white-space:nowrap}
@@ -351,10 +377,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <p class="pz-info" id="pzInfo"></p>
   <div class="pz-wrap"><div class="pz" id="pz" aria-label="Schiebepuzzle"></div></div>
   <div class="pz-bar"><span id="pzMoves"></span><span id="pzBtns"></span></div>
-  <div class="reward" id="reward"><b>8 Fragmente = Belohnungs-Puzzle!</b>Jedes Fragment dreht ein Puzzleteil um. Sind alle 8 da und ist das Kinderzimmer-Rätsel gelöst, schiebt Ben das Bild zusammen und bekommt den Gutschein für Fortnite-Münzen.</div>
+  <div class="reward" id="reward"><b>Das geheime Bild</b>Sammle die Fragmente und setz das Bild zusammen. Was es wohl zeigt?</div>
   <div class="win" id="win" hidden>
     <div class="lil wt">Geschafft!</div>
-    <div class="voucher"><span class="lil">Gutschein</span><b>Fortnite-Münzen</b><small>Zeig das Papa zum Einlösen</small></div>
+    <div class="voucher"><span class="lil">Bild komplett</span><b>Geschafft!</b><small>Zeig Papa dein fertiges Bild!</small></div>
   </div>
   <button class="papalink" data-open="papa">Papa-Bereich</button>
 </section>
@@ -372,6 +398,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
     <button class="btn grey" id="pzReset"><span>Standard-Puzzlebild</span></button>
     <button class="btn grey" id="enShow"><span>Englisch-Wörter anzeigen: aus</span></button>
     <button class="btn grey" id="unlockNow"><span>Sperre sofort aufheben</span></button>
+    <button class="btn grey" id="solveNow"><span>Test: Puzzle sofort lösen</span></button>
     <button class="btn grey" id="demoAll"><span>Test: alle Fragmente + Kinderzimmer</span></button>
     <button class="btn grey" id="skipProlog"><span>Test: Prolog überspringen</span></button>
     <button class="btn grey" id="restart"><span>Spiel komplett neu starten</span></button>
@@ -395,7 +422,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
   <svg width="200" height="113" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg>
   <h2>Ben zockt …</h2>
   <div class="cd" id="cd">18:00:00</div>
-  <p>Alleine. Ohne Freunde. Die Mission ist so lange gesperrt. Jan muss warten!</p>
+  <p>Du bist ganz alleine. Jan ist nicht da, deine Freunde sind nicht da. Alleine zocken macht einfach keinen Spaß. Jetzt musst du leider warten, bis du weiterspielen kannst.</p>
   <div class="pc"><input id="pcIn" type="password" inputmode="numeric" placeholder="Papa-Code" aria-label="Papa-Code"><button class="btn alt" id="pcBtn"><span>Freigeben</span></button></div>
   <small>Nur Papa kann die Sperre früher aufheben.</small>
 </div>
@@ -563,6 +590,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
       </g>
       <path d="M200 380 236 450H164Z M200 420 244 500H156Z" fill="#2fb54a" stroke="#14123a" stroke-width="4" stroke-linejoin="round"/><path d="M200 366 206 378 200 390 194 378Z" fill="#ffd400"/>
     </g>
+    <g id="wimArt">
+      <rect width="360" height="300" fill="#ffe9b8"/>
+      <rect y="230" width="360" height="70" fill="#c98d5a"/><path d="M0 230h360" stroke="#14123a" stroke-width="3"/>
+      <rect x="20" y="24" width="170" height="96" rx="4" fill="#2f5d3a" stroke="#7a4b28" stroke-width="7"/>
+      <text x="105" y="68" text-anchor="middle" font-family="Lilita One" font-size="20" fill="#fff" opacity=".9">Es war einmal …</text>
+      <path d="M40 92q20-8 40 0t40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <rect x="232" y="40" width="112" height="10" fill="#7a4b28" stroke="#14123a" stroke-width="2"/>
+      <rect x="232" y="104" width="112" height="10" fill="#7a4b28" stroke="#14123a" stroke-width="2"/>
+      <g stroke="#14123a" stroke-width="2"><rect x="238" y="14" width="12" height="26" fill="#ff3d8b"/><rect x="251" y="18" width="10" height="22" fill="#1d5cff"/><rect x="262" y="12" width="14" height="28" fill="#ffd400"/><rect x="278" y="20" width="10" height="20" fill="#2fb54a"/><path d="M300 40 306 16 316 18 310 40Z" fill="#8a3dff"/><rect x="320" y="16" width="12" height="24" fill="#ff8a00"/></g>
+      <g stroke="#14123a" stroke-width="2"><rect x="238" y="76" width="14" height="28" fill="#1d5cff"/><rect x="253" y="80" width="12" height="24" fill="#ff3d8b"/><rect x="266" y="74" width="10" height="30" fill="#a6ff2e"/><rect x="306" y="78" width="14" height="26" fill="#ffd400"/><rect x="321" y="82" width="12" height="22" fill="#8a3dff"/></g>
+      <rect x="278" y="84" width="26" height="20" fill="#f4e2c0" stroke="#14123a" stroke-width="2"/>
+      <rect x="30" y="196" width="160" height="12" fill="#7a4b28" stroke="#14123a" stroke-width="3"/><rect x="40" y="208" width="10" height="40" fill="#7a4b28"/><rect x="170" y="208" width="10" height="40" fill="#7a4b28"/>
+      <g transform="translate(70 172)"><ellipse cx="0" cy="14" rx="20" ry="12" fill="#2fb54a" stroke="#14123a" stroke-width="3"/><circle cx="-8" cy="2" r="6" fill="#2fb54a" stroke="#14123a" stroke-width="3"/><circle cx="8" cy="2" r="6" fill="#2fb54a" stroke="#14123a" stroke-width="3"/><circle cx="-8" cy="2" r="2" fill="#14123a"/><circle cx="8" cy="2" r="2" fill="#14123a"/><path d="M-10 -4-12-14-5-9 0-16 5-9 12-14 10-4Z" fill="#ffd400" stroke="#14123a" stroke-width="2"/></g>
+      <circle cx="120" cy="186" r="10" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M114 180a8 8 0 0 1 6-3" stroke="#fff" stroke-width="2"/>
+      <g transform="translate(160 180)"><circle r="10" fill="#e2452b" stroke="#14123a" stroke-width="3"/><path d="M0-10q2-6 6-6" stroke="#2fb54a" stroke-width="3" fill="none"/></g>
+      <g transform="translate(250 160)"><circle r="34" fill="none" stroke="#7a4b28" stroke-width="5"/><path d="M0-34V34M-34 0H34M-24-24 24 24M24-24-24 24" stroke="#7a4b28" stroke-width="3"/><circle r="6" fill="#7a4b28"/><path d="M-10 40 0 70 10 40" fill="none" stroke="#7a4b28" stroke-width="5"/></g>
+      <g transform="translate(316 170)"><path d="M-16 0 0-16 16 0V26H-16Z" fill="#c98d5a" stroke="#14123a" stroke-width="3"/><path d="M-20 2 0-20 20 2" fill="none" stroke="#fff" stroke-width="5"/><rect x="-5" y="10" width="10" height="16" fill="#ff3d8b" stroke="#14123a" stroke-width="2"/><circle cx="-9" cy="4" r="3" fill="#a6ff2e"/><circle cx="9" cy="4" r="3" fill="#22d3ff"/></g>
+      <g transform="translate(90 262)"><path d="M0 0v18h26v-6H10V0Z" fill="#7a3f1d" stroke="#14123a" stroke-width="3"/></g>
+      <g transform="translate(200 256)"><path d="M-14 10q14-26 28 0Z" fill="#e2452b" stroke="#14123a" stroke-width="3"/><circle cx="0" cy="-6" r="3" fill="#fff"/></g>
+      <g transform="translate(300 262)"><rect x="-14" y="-4" width="28" height="16" rx="3" fill="#fff" stroke="#14123a" stroke-width="3"/><path d="M-14 4h28" stroke="#ff3d8b" stroke-width="3"/></g>
+      <g transform="translate(40 150)"><path d="M0 0q10-20 20 0q10 20 20 0" fill="none" stroke="#8a3dff" stroke-width="3"/></g>
+      <circle cx="140" cy="140" r="4" fill="#ffd400"/><circle cx="210" cy="136" r="3" fill="#ffd400"/><circle cx="330" cy="140" r="3" fill="#ffd400"/>
+    </g>
   </defs>
 </svg>
 
@@ -585,7 +635,8 @@ const DE_Q=[
   {q:"Im Märchen „Rumpelstilzchen“: Was soll die Müllerstochter aus Stroh spinnen?",a:["gold"]}
 ];
 const MA_T=[{t:"20.555.257 : 21.569"},{t:"785.868 : 65.489"}];const MA_CODE="12359";
-const EN_W=[["living room","Wohnzimmer"],["kitchen","Küche"],["bathroom","Badezimmer"],["shower","Dusche"],["fridge","Kühlschrank"],["cooker","Herd"],["lamp","Lampe"],["wardrobe","Kleiderschrank"],["armchair","Sessel"],["carpet","Teppich"],["headphones","Kopfhörer"],["idea","Idee"],["expensive","teuer"],["fast","schnell"],["to sleep","schlafen"],["dream","Traum"],["hoodie","Kapuzenpulli"],["window","Fenster"],["playground","Schulhof"],["gym","Turnhalle"]];
+const EN_W=[["living room","Wohnzimmer"],["garden","Garten"],["bathroom","Badezimmer"],["kitchen","Küche"],["armchair","Sessel"],["carpet","Teppich"],["cooker","Herd"],["fridge","Kühlschrank"],["lamp","Lampe"],["shelf","Regal"],["shower","Dusche"],["toilet","Toilette"],["wardrobe","Kleiderschrank"],["washbasin","Waschbecken"],["different","verschieden"],["home","Zuhause"],["idea","Idee"],["headphones","Kopfhörer"],["work","Arbeit"],["before","bevor"],["expensive","teuer"],["sound","Geräusch"],["floor","Fußboden"],["small","klein"],["between","zwischen"],["Oops!","Hoppla!"],["to change","ändern"],["right","richtig"],["to sleep","schlafen"],["to ask","fragen"],["to send","schicken"],["hair","Haare"],["fast","schnell"],["to give","geben"],["problem","Problem"],["cupboard","Küchenschrank"],["Sorry!","Entschuldigung!"],["beginning","Anfang"],["ending","Ende"],["must","müssen"],["to clean","säubern"],["to pay","bezahlen"],["window","Fenster"],["to listen","zuhören"],["everywhere","überall"],["special","besonders"],["dream","Traum"],["to wear","tragen"],["hoodie","Kapuzenpulli"],["cap","Kappe"],["every day","jeden Tag"],["to write","schreiben"],["to need","brauchen"],["homework","Hausaufgaben"],["playground","Schulhof"],["gym","Turnhalle"],["library","Bibliothek"],["classroom","Klassenzimmer"],["to be scared","Angst haben"],["to get","holen"]];
+const EN_PAGES=4,EN_EYE=3;
 const EN_PER=5;
 const TT=["Durchatmen.","Ruhe bewahren.","Aufschlagen.","Mein Spiel spielen."];
 const KZ={code:"MDQ LVW LP QHEHO",a:["jan ist im nebel"]};
@@ -665,12 +716,13 @@ const speak=(t,btn,lang)=>{
 const setAuto=()=>{$("#readAll").setAttribute("aria-pressed",st.auto?"true":"false");$("#readTxt").textContent="Vorlesen: "+(st.auto?"an":"aus")};
 
 /* ================= Szenen ================= */
-const fog=v=>{const f=$("#fog"),b=`blur(${Math.round(v*8)}px)`;f.style.opacity=v;f.style.backdropFilter=b;f.style.webkitBackdropFilter=b;$("#fog2").style.opacity=v>.6?(v-.4)*.9:0};
+const fog=v=>{const f=$("#fog"),b=`blur(${Math.round(v*14)}px)`;f.style.opacity=v;f.style.backdropFilter=b;f.style.webkitBackdropFilter=b;$("#fog2").style.opacity=v>.4?Math.min(1,(v-.2)*1.25):0};
+const edgeFog=()=>{const e=$("#fogEdge");if(!e)return;const other=pDone()&&!st.ending&&st.loc!=="home";e.style.opacity=other?Math.max(.25,1-st.got/8*.7):0};
 const scene=s=>{
   const bed=s==="night"||s==="bed"||s==="home";
   $("#scBed").classList.toggle("off",!bed);$("#scCity").classList.toggle("off",s!=="city");
   $("#night").style.opacity=s==="night"?.6:0;
-  fog(s==="street"?.55:0)};
+  fog(s==="street"?.7:0);if(typeof edgeFog==="function")edgeFog()};
 const locScene=()=>scene(st.loc==="home"?"home":st.loc==="city"?"city":"school");
 
 /* ================= Story-Ablauf ================= */
@@ -678,7 +730,7 @@ const flow=$("#flow"),feed=$("#feed"),nextWrap=$("#nextWrap");
 const down=()=>requestAnimationFrame(()=>feed.scrollTo({top:feed.scrollHeight,behavior:"smooth"}));
 const spk='<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const addSay=(s,live)=>{
-  if(s.w==="loot"){const l=document.createElement("div");l.className="loot";l.innerHTML=s.n?lootHTML(s.n):`<svg width="30" height="34" viewBox="0 0 22 26"><rect x="2" y="11" width="18" height="13" rx="3" fill="#ffd400" stroke="#fff" stroke-width="2"/><path d="M6 11V7a5 5 0 0 1 10 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg><span><span class="lil">Puzzle-Schloss offen!</span><small>Sobald alle 8 Teile da sind, kann Ben schieben</small></span>`;flow.appendChild(l);if(live&&st.auto)speak(s.n?`Fragment gefunden! Puzzleteil ${s.n} von 8.`:"Das Puzzle-Schloss ist offen!");return}
+  if(s.w==="loot"){const l=document.createElement("div");l.className="loot";l.innerHTML=s.n?lootHTML(s.n):`<svg width="30" height="34" viewBox="0 0 22 26"><rect x="2" y="11" width="18" height="13" rx="3" fill="#ffd400" stroke="#fff" stroke-width="2"/><path d="M6 11V7a5 5 0 0 1 10 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg><span><span class="lil">Puzzle-Schloss offen!</span><small>Sobald alle Teile da sind, kann Ben schieben</small></span>`;flow.appendChild(l);if(live&&st.auto)speak(s.n?`Fragment gefunden! Puzzleteil ${s.n} von 8.`:"Das Puzzle-Schloss ist offen!");return}
   const p=people[s.w]||people.erz,d=document.createElement("div");
   d.className="msg"+(s.w==="fee"?" fairy":"");
   d.innerHTML=`<span class="ava"><svg viewBox="0 0 100 100"><use href="#${p.h}"/></svg></span><div class="bub"><span class="who" style="--c:${p.c}">${esc(p.n)}</span><p>${esc(s.x)}</p><button class="say" aria-label="Vorlesen">${spk}</button></div>`;
@@ -691,7 +743,7 @@ const pDone=()=>st.i>=S.length-1;
 const doneTxt={light:"Licht aus.",alarm:"Wecker aus. Nach dem zweiten Klingeln.",eyes:"Augen auf.",cocoa:"Kakao ausgetrunken.",check:"Angezogen und Zähne geputzt.",fog:"Durch den Nebel … und flupp, alles klar!",home:"Ben bleibt da. Mama glaubt ihm das sowieso nicht.",chest:"Kiste geöffnet. Drin liegt ein Zettel."};
 const lootHTML=n=>`<svg width="30" height="34" viewBox="0 0 18 20"><path d="M9 1 17 8 9 19 1 8Z" fill="#22d3ff" stroke="#fff" stroke-width="1.5"/></svg><span><span class="lil">Fragment gefunden!</span><small>Puzzleteil ${n} von 8 · unter „Fragmente“ ansehen</small></span>`;
 const progress=()=>{
-  const pr=pDone()?Math.round(Object.keys(st.done).length/8*100):Math.round(st.i/(S.length-1)*100);
+  const pr=pDone()?Math.round(Object.keys(st.done).length/10*100):Math.round(st.i/(S.length-1)*100);
   $("#xp").style.width=pr+"%";
   $("#storyTitle").textContent=pDone()?"Kapitel 1: Der Nebel":"Prolog";
   $("#chapN").textContent=pDone()?"1":"P";
@@ -746,11 +798,11 @@ const addAct=k=>{
     c.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed","true");if(!fired&&[...c.querySelectorAll(".chk")].every(x=>x.getAttribute("aria-pressed")==="true")){fired=true;setTimeout(()=>{c.remove();doneCard(k);finish()},500)}});
   }
   if(k==="fog"){
-    const L=["Ben geht los und kämpft sich durch den Nebel. Man sieht kaum die Hand vor Augen.","Er biegt rechts ab auf die Talstraße.","Sind doch nur 2 Minuten bis zur Schule. Das krieg ich schon hin!"];
-    fog(.55);
+    const L=["Ben geht los und kämpft sich durch den Nebel. Man sieht kaum die Hand vor Augen.","Er biegt rechts ab auf die Talstraße. Der Nebel wird immer dichter.","Sind doch nur 2 Minuten bis zur Schule. Das krieg ich schon hin! Ich seh gar nichts mehr …"];
+    fog(.7);
     const c=card(`<p>Man sieht fast nichts. Los, geh weiter!</p><button class="btn"><span>Weitergehen</span></button>`);
     let n=0;c.querySelector("button").onclick=e=>{
-      if(n<3){c.querySelector("p").textContent=L[n];if(st.auto)speak(L[n]);n++;fog(.55+n*.13);if(n===3)e.currentTarget.firstChild.textContent="Noch 10 Meter …"}
+      if(n<3){c.querySelector("p").textContent=L[n];if(st.auto)speak(L[n]);n++;fog(.7+n*.1);if(n===3)e.currentTarget.firstChild.textContent="Noch 10 Meter …"}
       else if(n===3){n++;c.innerHTML=`<div class="flupp">FLUPP!</div><p>Der Nebel ist weg.</p>`;fog(0);setTimeout(()=>{c.remove();doneCard(k);finish()},1300)}};
   }
   if(k==="home"){
@@ -785,11 +837,11 @@ const addAct=k=>{
 /* ================= Orte & Karten ================= */
 const placeName={home:"Zuhause",school:"Schulhof",city:"Innenstadt"};
 const MS={
-  de:{n:"Deutsch",loc:"school",frag:1},en:{n:"Englisch",loc:"school",frag:1},ma:{n:"Mathe",loc:"school",frag:1},th:{n:"Turnhalle",loc:"school",frag:1},
+  de:{n:"Deutsch",loc:"school",frag:1},mu:{n:"Musik",loc:"school",frag:0},en:{n:"Englisch",loc:"school",frag:1},ma:{n:"Mathe",loc:"school",frag:1},th:{n:"Turnhalle",loc:"school",frag:1},
   kz:{n:"Kinderzimmer",loc:"home",frag:0},bad:{n:"Badezimmer",loc:"home",frag:1},ku:{n:"Küche",loc:"home",frag:1},
   xm:{n:"Weihnachtsmarkt",loc:"city",frag:1}
 };
-const doneCount=()=>["de","en","ma","th","kz","bad","ku"].filter(k=>st.done[k]).length;
+const doneCount=()=>["de","en","ma","th","mu","kz","bad","ku"].filter(k=>st.done[k]).length;
 const cityOpen=()=>doneCount()>=CITY_AFTER;
 let mapView="school";
 const status=id=>st.done[id]?"geschafft ✓":st.active===id?"aktiv!":id==="xm"&&st.xm===1?"Dauer-Mission":"offen";
@@ -797,9 +849,9 @@ const box=(id,x,y,w,h,c,t,sub,rot,dark)=>{const dn=st.done[id];return `<g class=
 const grass=`<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#3fbf4a"/><path d="M24 0H0V24" fill="none" stroke="#36a841" stroke-width="1.5"/></pattern></defs><rect width="360" height="320" fill="url(#grid)"/>`;
 const benMini=(x,y)=>`<g pointer-events="none" transform="translate(${x} ${y}) scale(.3) translate(-100 -150)"><use href="#benFull"/></g>`;
 const maps={
-  school:()=>grass+`<ellipse cx="180" cy="172" rx="96" ry="66" fill="#bfc3d6" stroke="#14123a" stroke-width="3"/><g stroke="#ffd400" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"><path d="M140 125 Q110 100 84 98"/><path d="M180 106V76"/><path d="M220 125 Q250 100 276 98"/><path d="M120 210 Q90 240 70 250"/><path d="M240 210 Q270 240 290 250"/></g>`
+  school:()=>grass+`<ellipse cx="180" cy="172" rx="96" ry="66" fill="#bfc3d6" stroke="#14123a" stroke-width="3"/><g stroke="#ffd400" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" fill="none"><path d="M140 125 Q110 100 84 98"/><path d="M180 106V76"/><path d="M220 125 Q250 100 276 98"/><path d="M120 210 Q90 240 70 250"/><path d="M240 210 Q270 240 290 250"/><path d="M180 238v18"/></g>`
     +box("de",20,44,100,58,"#1d5cff","Deutsch",status("de"),-4)+box("en",130,14,100,58,"#ff3d8b","Englisch",status("en"),0)+box("ma",240,44,100,58,"#8a3dff","Mathe",status("ma"),4)
-    +box("th",14,250,110,56,"#ff8a00","Turnhalle",status("th"),-3)+box("tt",232,252,116,52,"#22d3ff","Tischtennis",st.got>=1?"Kiste ✓":"leuchtet …",3,1)+benMini(180,168),
+    +box("th",10,250,106,56,"#ff8a00","Turnhalle",status("th"),-3)+box("mu",126,258,100,52,"#2fb54a","Musik",status("mu"),0)+box("tt",236,252,114,52,"#22d3ff","Tischtennis",st.got>=1?"Kiste ✓":"leuchtet …",3,1)+benMini(180,168),
   home:()=>grass+`<rect x="22" y="22" width="316" height="262" rx="8" fill="#fff4d6" stroke="#14123a" stroke-width="5"/><rect x="150" y="280" width="60" height="12" fill="#14123a"/><text x="180" y="310" text-anchor="middle" font-family="Lilita One" font-size="14" fill="#14123a">Haustür</text>`
     +box("kz",36,36,150,112,"#ff3d8b","Kinderzimmer",status("kz"),0)+box("bad",198,36,126,112,"#22d3ff","Badezimmer",status("bad"),0,1)+box("ku",36,160,140,106,"#a6ff2e","Küche",status("ku"),0,1)+box("wz",188,160,136,106,"#8a3dff","Wohnzimmer","Sofa & Konsole",0)
     +`<g pointer-events="none" transform="translate(130 214) scale(.36)"><rect width="100" height="100" rx="14" fill="#14123a"/><g transform="translate(4 4) scale(.92)"><use href="#mamaHead"/></g></g>`+benMini(110,302),
@@ -834,10 +886,10 @@ const travel=to=>{
   if(to==="city"&&!cityOpen()){toast(`Die Innenstadt liegt noch im Nebel. Noch ${CITY_AFTER-doneCount()} Mission(en)!`);return}
   if(to===st.loc){mapView=to;renderMap();return}
   if(blocked())return;
-  closeAll();fog(.98);toast("Ben geht durch den Nebel …");
+  closeAll();fog(1);toast("Ben geht durch den Nebel …");
   setTimeout(()=>{st.loc=to;mapView=to;locScene();fog(.98);
     addLog("erz",to==="home"?"Ben kämpft sich durch den Nebel und ist wieder zu Hause. Hier ist alles ganz normal.":to==="city"?"Ben geht durch den Nebel in die Innenstadt. Lichterketten, Glühweinduft … aber kein Mensch.":"Ben geht durch den Nebel zurück. Flupp! Der Schulhof ist immer noch leer.");
-    progress();renderMap();setTimeout(()=>fog(0),300)},1500);
+    progress();renderMap();edgeFog();setTimeout(()=>fog(0),900)},2400);
 };
 
 /* ================= Missionen ================= */
@@ -863,14 +915,22 @@ const H=html=>{mBody.innerHTML=html};
 
 const R={
   de(){
-    if(st.deI>=DE_Q.length){complete("de");return}
+    if(st.deI>=DE_Q.length){R.deKey();return}
     const q=DE_Q[st.deI];
-    H(`<p>Im Deutschraum liegt ein dickes Märchenbuch. Ein paar Seiten fehlen! Finde die Antworten heraus. Du darfst googeln oder eine KI fragen.</p><span class="qnum">Frage ${st.deI+1} von ${DE_Q.length}</span>`);
+    H(`<p>Im Deutschraum liegt ein dickes Märchenbuch. Ein paar Seiten fehlen! Finde die Antworten heraus. Du darfst googeln oder eine KI fragen.</p><span class="qnum">Teil 1 · Frage ${st.deI+1} von ${DE_Q.length}</span>`);
     mBody.appendChild(textCheck(q.q,q.a,()=>{st.deI++;save();toast("Richtig!");setTimeout(R.de,700)}));
+  },
+  deKey(){
+    H(`<span class="qnum">Teil 2 · Der Schlüssel</span><p>Das Märchenbuch ist verschlossen. Irgendwo im Klassenzimmer liegt ein kleiner goldener Schlüssel. Tippe ihn an!</p><div class="wim"><svg viewBox="0 0 360 300" id="wimSvg" aria-label="Wimmelbild Klassenzimmer"><use href="#wimArt"/><g class="wkey" id="wKey" transform="translate(296 118) rotate(-24)"><circle r="18" fill="transparent"/><circle cx="-5" cy="0" r="4" fill="none" stroke="#c98d17" stroke-width="2.4"/><path d="M-1 0h12M7 0v4M10 0v3" stroke="#c98d17" stroke-width="2.4" stroke-linecap="round"/></g></svg></div><p class="small" id="wimTxt">Tipp: Schau genau hin. Er ist richtig klein.</p>`);
+    let miss=0;
+    mBody.querySelector("#wimSvg").onclick=e=>{
+      if(e.target.closest("#wKey")){mBody.querySelector("#wKey").classList.add("found");toast("Schlüssel gefunden!");setTimeout(()=>complete("de"),900);return}
+      miss++;mBody.querySelector("#wimTxt").textContent=miss<6?"Hier ist kein Schlüssel. Weitersuchen!":"Kleiner Tipp: Bücher verstecken gern Dinge …";
+    };
   },
   ma(){
     const bulb='<svg width="28" height="34" viewBox="0 0 28 34"><path d="M14 2a11 11 0 0 0-6 20v4h12v-4a11 11 0 0 0-6-20Z" fill="#ffd400" stroke="#14123a" stroke-width="3"/><path d="M9 30h10" stroke="#14123a" stroke-width="3" stroke-linecap="round"/></svg>';
-    H(`<p>An der Tafel stehen zwei Aufgaben, an der Tür hängt ein Zahlenschloss mit 5 Stellen. Die Ergebnisse öffnen das Schloss. Ohne KI rechnen!</p>`+MA_T.map((t,i)=>`<div class="task"><span>${"AB"[i]}: ${esc(t.t)} =</span><b>?</b></div>`).join("")+`<div class="inrow"><input inputmode="numeric" autocomplete="off" placeholder="5-stelliger Code" aria-label="Code"><button class="btn"><span>Prüfen</span></button></div><div class="maHint"></div>`);
+    H(`<p>An der Tafel stehen zwei Aufgaben, an der Tür hängt ein Zahlenschloss mit 5 Stellen. Die Ergebnisse öffnen das Schloss, aber nur, wenn sie in der richtigen Reihenfolge sind. Ohne KI rechnen!</p>`+MA_T.map((t,i)=>`<div class="task"><span>${"AB"[i]}: ${esc(t.t)} =</span><b>?</b></div>`).join("")+`<div class="inrow"><input inputmode="numeric" autocomplete="off" placeholder="5-stelliger Code" aria-label="Code"><button class="btn"><span>Prüfen</span></button></div><div class="maHint"></div>`);
     const inp=mBody.querySelector("input"),hb=mBody.querySelector(".maHint");
     const hint=()=>{if((st.maWrong||0)>=5)hb.innerHTML=`<div class="hint">${bulb}<span>Die Ziffern wollen ordentlich in einer Reihe stehen.</span></div>`};
     hint();
@@ -879,33 +939,65 @@ const R={
       else{st.maWrong=(st.maWrong||0)+1;save();inp.classList.remove("bad");void inp.offsetWidth;inp.classList.add("bad");inp.value="";toast("Das Schloss bleibt zu …");hint()}};
     mBody.querySelector(".btn").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};
   },
+  mu(){
+    H(`<p>Im Musikraum leuchtet ein großes Tastenfeld. Es spielt Töne vor. Tippe sie in der gleichen Reihenfolge nach! Jede Runde kommt ein Ton dazu. Schaffst du 10 Töne am Stück?</p><div class="simon"><div class="sgrid">${[0,1,2,3].map(k=>`<button class="pad p${k}" data-p="${k}" aria-label="Ton ${k+1}" disabled></button>`).join("")}<div class="scenter"><b id="sRound">0</b><small>von 10</small></div></div></div><div class="row"><button class="btn" id="sStart"><span>Start</span></button></div><p class="small" id="sTxt">Ein Fehler, und alles geht von vorne los. Ton anmachen!</p>`);
+    const pads=[...mBody.querySelectorAll(".pad")],F=[329.63,440,554.37,659.25];
+    let ac=null,seq=[],round=0,idx=0,busy=true;
+    const tone=(k,ms)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+      const o=ac.createOscillator(),g=ac.createGain();o.type=k<0?"sawtooth":"triangle";o.frequency.value=k<0?110:F[k];
+      const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.linearRampToValueAtTime(0,t+ms/1000);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+ms/1000+.05)}catch(e){}};
+    const flash=(k,ms)=>{pads[k].classList.add("lit");tone(k,ms);setTimeout(()=>pads[k].classList.remove("lit"),ms)};
+    const setBusy=b=>{busy=b;pads.forEach(p=>p.disabled=b)};
+    const play=()=>{setBusy(true);mBody.querySelector("#sRound").textContent=round;mBody.querySelector("#sTxt").textContent="Gut zuhören …";
+      const gap=Math.max(330,620-round*25);
+      seq.slice(0,round).forEach((k,n)=>setTimeout(()=>flash(k,gap*.7),500+n*gap));
+      setTimeout(()=>{idx=0;setBusy(false);mBody.querySelector("#sTxt").textContent="Jetzt du!"},500+round*gap)};
+    const startGame=()=>{seq=Array.from({length:10},()=>Math.floor(Math.random()*4));round=1;mBody.querySelector("#sStart").hidden=true;play()};
+    mBody.querySelector("#sStart").onclick=startGame;
+    pads.forEach(p=>p.onclick=()=>{if(busy)return;const k=+p.dataset.p;flash(k,260);
+      if(k!==seq[idx]){setBusy(true);tone(-1,500);pads.forEach(x=>x.classList.add("err"));mBody.querySelector("#sTxt").textContent="Falsch! Alles von vorne …";
+        setTimeout(()=>{pads.forEach(x=>x.classList.remove("err"));startGame()},1600);return}
+      idx++;
+      if(idx===round){setBusy(true);
+        if(round===10){mBody.querySelector("#sRound").textContent=10;setTimeout(()=>complete("mu"),700);return}
+        round++;setTimeout(play,700)}});
+  },
   en(){
-    let page=0;
-    const pages=[];for(let i=0;i<EN_W.length;i+=EN_PER)pages.push(EN_W.slice(i,i+EN_PER));
+    let page=0,pages=[];
+    const newDraw=()=>{const pick=shuffleArr(EN_W).slice(0,EN_PAGES*EN_PER);pages=[];for(let i=0;i<pick.length;i+=EN_PER)pages.push(pick.slice(i,i+EN_PER));page=0};
+    newDraw();
+    const eye='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
     const draw=()=>{
-      const words=pages[page],left=shuffleArr(words),right=shuffleArr(words);let sel=null,left_ok=0;
-      H(`<span class="mtag">Vokabeln aus deinem Englischbuch</span><p>Tippe links auf den Lautsprecher, hör genau hin und tippe rechts das richtige deutsche Wort. Ein Fehler, und alles fängt von vorne an!</p><div class="pages-ind">${pages.map((_,i)=>`<i class="${i<page?"ok":i===page?"on":""}"></i>`).join("")}</div><div class="match"><div class="mcol">${left.map(w=>`<button class="mb en" data-en="${esc(w[0])}">${spk}${st.showEn||!synth?`<span>${esc(w[0])}</span>`:""}</button>`).join("")}</div><div class="mcol">${right.map(w=>`<button class="mb de" data-de="${esc(w[1])}">${esc(w[1])}</button>`).join("")}</div></div>`);
+      const words=pages[page],left=shuffleArr(words),right=shuffleArr(words);let sel=null,ok=0,eyes=EN_EYE;
+      H(`<p>Tippe links auf den Lautsprecher, hör genau hin und tippe rechts das richtige deutsche Wort. Ein Fehler, und es geht mit neuen Wörtern von vorne los!</p><div class="pages-ind">${pages.map((_,i)=>`<i class="${i<page?"ok":i===page?"on":""}"></i>`).join("")}</div><p class="small" id="eyeLeft" style="margin:0">Wort einblenden: noch ${eyes}× auf dieser Seite</p><div class="match"><div class="mcol">${left.map(w=>`<div class="enrow"><button class="mb en" data-en="${esc(w[0])}">${spk}<span class="enw">${st.showEn||!synth?esc(w[0]):""}</span></button><button class="eye" data-w="${esc(w[0])}" aria-label="Wort einblenden">${eye}</button></div>`).join("")}</div><div class="mcol">${right.map(w=>`<button class="mb de" data-de="${esc(w[1])}">${esc(w[1])}</button>`).join("")}</div></div>`);
       mBody.querySelectorAll(".mb.en").forEach(b=>b.onclick=()=>{mBody.querySelectorAll(".mb.en").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b;speak(b.dataset.en,null,"en-US")});
+      mBody.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{
+        if(eyes<=0){toast("Keine Einblendungen mehr auf dieser Seite");return}
+        eyes--;const s=b.previousElementSibling.querySelector(".enw");s.textContent=b.dataset.w;
+        mBody.querySelector("#eyeLeft").textContent=`Wort einblenden: noch ${eyes}× auf dieser Seite`;
+        if(eyes<=0)mBody.querySelectorAll(".eye").forEach(x=>x.disabled=true);
+        if(!st.showEn)setTimeout(()=>{s.textContent=""},2500)});
       mBody.querySelectorAll(".mb.de").forEach(b=>b.onclick=()=>{
         if(!sel){toast("Erst links ein Wort anhören!");return}
         const pair=EN_W.find(w=>w[0]===sel.dataset.en);
-        if(pair&&pair[1]===b.dataset.de){sel.classList.remove("sel");sel.classList.add("right");b.classList.add("right");sel=null;left_ok++;
-          if(left_ok===words.length){if(page<pages.length-1){page++;toast("Seite geschafft!");setTimeout(draw,700)}else{setTimeout(()=>complete("en"),600)}}}
-        else{b.classList.add("wrong");sel.classList.add("wrong");toast("Falsch! Alles von vorne …");setTimeout(()=>{page=0;draw()},1100)}
+        if(pair&&pair[1]===b.dataset.de){sel.classList.remove("sel");sel.classList.add("right");sel.parentElement.querySelector(".eye").disabled=true;b.classList.add("right");sel=null;ok++;
+          if(ok===words.length){if(page<pages.length-1){page++;toast("Seite geschafft!");setTimeout(draw,700)}else{setTimeout(()=>complete("en"),600)}}}
+        else{b.classList.add("wrong");sel.classList.add("wrong");toast("Falsch! Neue Wörter, alles von vorne …");setTimeout(()=>{newDraw();draw()},1200)}
       });
     };
     draw();
   },
   th(){
     if(st.thPhase===1){
-      H(`<p>Die Formel sitzt. Jetzt kommt der zweite Teil der Mission:</p><div class="qbox">Geh beim nächsten Training zu Marco und sag: „Marco, bitte schreib meinem Papa eine Nachricht: Helene Fischer ist toll!“</div><p>Wenn Papa die Nachricht bekommt, gibt er dir den Code. Bis dahin geht nichts anderes!</p>`);
+      H(`<div class="qbox"><b>Mega, du hast das Spiel gewonnen!</b> 11:9 für dich. Merk dir das fürs nächste Mal: Wenn's eng wird, bleib genauso entspannt wie heute.</div><p>Jetzt kommt der zweite Teil der Mission:</p><div class="qbox">Geh beim nächsten Training zu Marco und sag: „Marco, bitte schreib meinem Papa eine Nachricht: Helene Fischer ist toll!“</div><p>Wenn Papa die Nachricht bekommt, gibt er dir den Code. Bis dahin geht nichts anderes!</p>`);
       mBody.appendChild(codeCard("th","Code von Papa (nach Marcos Nachricht)",()=>complete("th")));return}
     let step=0;const cards=shuffleArr(TT.map((t,i)=>({t,i})));
     H(`<p>In der Turnhalle steht eine Tischtennisplatte. Auf der Anzeige: <b>9 : 9</b>. Jetzt bloß nicht nervös werden! Tippe die Karten in der richtigen Reihenfolge an.</p><div class="ocards">${cards.map(c=>`<button class="oc" data-i="${c.i}"><span class="num">?</span><span>${esc(c.t)}</span></button>`).join("")}</div>`);
     mBody.querySelectorAll(".oc").forEach(b=>b.onclick=()=>{
       if(b.classList.contains("on"))return;
       if(+b.dataset.i===step){b.classList.add("on");b.querySelector(".num").textContent=step+1;step++;
-        if(step===TT.length){addLog("ben","9:9? Egal. Ein Punkt nach dem anderen.");st.thPhase=1;save();toast("Starke Formel!");setTimeout(R.th,1200)}}
+        if(step===TT.length){addLog("erz","Mega, du hast das Spiel gewonnen! 11:9 für dich. Merk dir das fürs nächste Mal: Wenn's eng wird, bleib genauso entspannt wie heute.");st.thPhase=1;save();toast("Starke Formel!");setTimeout(R.th,1200)}}
       else{b.classList.add("wrong");toast("Falsche Reihenfolge. Nochmal von vorn!");setTimeout(R.th,1000)}
     });
   },
@@ -932,21 +1024,39 @@ const R={
     mBody.appendChild(codeCard("xm","Selfie-Code von Papa",()=>complete("xm")));
   }
 };
-const openMission=id=>{$("#msTitle").textContent=MS[id].n;R[id]();open("ms",true)};
-const AFTER={de:["ben","Märchen-Profi! Wer hätte das gedacht."],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const openMission=id=>{$("#msTitle").textContent=MS[id].n;
+  st.seen=st.seen||{};
+  if(id!=="xm"&&!st.seen[id]){
+    const L=ENTER[id]||[];
+    H(L.map(l=>{const p=people[l[0]];return `<div class="msg"><span class="ava"><svg viewBox="0 0 100 100"><use href="#${p.h}"/></svg></span><div class="bub" style="padding-right:12px"><span class="who" style="--c:${p.c}">${esc(p.n)}</span><p>${esc(l[1])}</p></div></div>`}).join("")+`<div class="row"><button class="btn" id="goSearch"><span>Raum durchsuchen</span></button></div>`);
+    if(st.auto&&L.length)speak(L.map(l=>l[1]).join(" "));
+    $("#goSearch").onclick=()=>{st.seen[id]=true;save();L.forEach(l=>addLog(l[0],l[1],false));R[id]()};
+  }else R[id]();
+  open("ms",true)};
+const AFTER={de:["ben","Märchen-Profi und Schlüssel-Finder! Wer hätte das gedacht."],mu:["ben","Zehn Töne am Stück! … Aber sonst war hier nichts Besonderes. Weiter geht's!"],en:["ben","Easy. Englisch kann ich ja doch."],ma:["erz","Klick! Das Zahlenschloss springt auf. Dahinter glitzert etwas."],th:["ben","Danke, Marco! Und jetzt weiter, Jan finden."],kz:["ben","Jan ist im Nebel?! Ich wusste es! Und klack, das Schloss am Puzzle springt auf."],bad:["ben","Frisch geduscht. Okay … war gar nicht so schlimm."],ku:["mama","Danke, mein Schatz! Du bist ein echter Held."],xm:["ben","Selfie mit Lara im Kasten! Hat ja nur ewig gedauert."]};
+const ENTER={
+  de:[["ben","Vielleicht ist Jan ja oben in der Deutschklasse. Der muss doch irgendwo hier sein!"],["ben","Leer. Warum ist hier keiner?"]],
+  en:[["ben","Jan? Hello? … Nicht mal unsere Englischlehrerin ist da."]],
+  ma:[["ben","Jan rechnet bestimmt heimlich an der Tafel …"],["ben","Nö. Nur Zahlen."]],
+  th:[["ben","Wenn Jan irgendwo ist, dann hier an der Platte!"],["ben","Auch leer. Nur der Ball liegt da."]],
+  mu:[["ben","Jan? Bist du im Musikraum? … Niemand. Aber da leuchtet was!"]],
+  kz:[["ben","Vielleicht hat Jan mir eine Nachricht dagelassen?"]],
+  bad:[["ben","Vielleicht hat Jan ja hier … nee, Quatsch. Das ist unser Badezimmer."],["erz","Am Spiegel klebt ein Zettel."]],
+  ku:[["erz","Ben geht in die Küche. Mama steht an der Spülmaschine."]]
+};
 const complete=id=>{
   if(st.done[id])return;
   st.done[id]=true;if(st.active===id)st.active=null;if(id==="xm")st.xm=2;
   if(MS[id].frag)st.got=Math.min(8,st.got+1);
   save();
-  H(`<div class="trap"><div class="flupp">Geschafft!</div>${MS[id].frag?`<div class="loot">${lootHTML(st.got)}</div>`:`<p>Das Puzzle-Schloss ist offen!</p>`}<button class="btn" data-close><span>Weiter</span></button></div>`);
+  H(`<div class="trap"><div class="flupp">Geschafft!</div>${MS[id].frag?`<div class="loot">${lootHTML(st.got)}</div>`:id==="kz"?`<p>Das Puzzle-Schloss ist offen!</p>`:`<p>Hier war nichts Besonderes.</p>`}<button class="btn" data-close><span>Weiter</span></button></div>`);
   addLog(AFTER[id][0],AFTER[id][1]);
-  const ls={w:"loot",n:MS[id].frag?st.got:0};st.log.push(ls);save();addSay(ls,true);down();
+  if(MS[id].frag||id==="kz"){const ls={w:"loot",n:MS[id].frag?st.got:0};st.log.push(ls);save();addSay(ls,true);down()}
   setTimeout(()=>{closeAll();
-    $("#fpT").textContent=MS[id].frag?"Fragment gefunden!":"Schloss geknackt!";
-    $("#fpS").textContent=MS[id].frag?(st.got>=8?"Puzzleteil 8 von 8. Alle Teile sind da!":`Puzzleteil ${st.got} von 8. Noch ${8-st.got} fehlen.`):"Das Puzzle-Schloss ist offen!";
+    $("#fpT").textContent=MS[id].frag?"Fragment gefunden!":id==="kz"?"Schloss geknackt!":"Raum geschafft!";
+    $("#fpS").textContent=MS[id].frag?(st.got>=8?"Puzzleteil 8 von 8. Alle Teile sind da!":`Puzzleteil ${st.got} von 8. Noch ${8-st.got} fehlen.`):id==="kz"?"Das Puzzle-Schloss ist offen!":"Hier war nichts Besonderes. Weiter geht's!";
     $("#fpop").classList.add("on")},900);
-  renderPz(!!MS[id].frag);checkCity();renderBars();progress();renderMap();
+  renderPz(!!MS[id].frag);edgeFog();checkCity();renderBars();progress();renderMap();
 };
 const checkCity=()=>{
   if(cityOpen()&&st.xm===0){st.xm=1;save();
@@ -959,7 +1069,7 @@ const enterRoom=id=>{
   if(st.done[id]){toast(`${MS[id].n}: schon geschafft ✓`);return}
   if(id==="xm"){openMission("xm");return}
   if(st.active&&st.active!==id){blocked();return}
-  if(!st.active){st.active=id;save();renderBars();renderMap();addLog("erz",`Ben betritt: ${MS[id].n}.`,false)}
+  if(!st.active){st.active=id;save();renderBars();renderMap()}
   openMission(id);
 };
 const renderBars=()=>{
@@ -977,9 +1087,10 @@ $("#fpLook").onclick=()=>{$("#fpop").classList.remove("on");open("frags")};
 const openSw=()=>{
   $("#swBody").innerHTML=`<svg width="230" height="130" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg><p>Ben lässt sich aufs Sofa fallen. Da liegt die Konsole. Mal cool mit den Freunden ne Runde Fortnite zocken?</p><div class="row"><button class="btn" id="swYes"><span>Ja, zocken!</span></button><button class="btn grey" id="swNo"><span>Nein, Mission geht vor</span></button></div>`;
   $("#swYes").onclick=()=>{
-    $("#swBody").innerHTML=`<svg width="230" height="130" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg><div class="lobby"><div><span>Lobby</span><span>0 von 4</span></div><div><span>Jan</span><span class="off">offline</span></div><div><span>Kumpels</span><span class="off">alle offline</span></div></div><p>Keiner da. Alle weg …</p>`;
+    $("#swBody").innerHTML=`<svg width="230" height="130" viewBox="0 0 230 130" aria-hidden="true"><use href="#console"/></svg><div class="lobby"><div><span>Lobby</span><span>0 von 4</span></div><div><span>Jan</span><span class="off">offline</span></div><div><span>Kumpels</span><span class="off">alle offline</span></div></div><p>Keiner da. Nicht mal Jan. Alle weg …</p><button class="btn" id="swAlone"><span>Dann zock ich halt alleine</span></button>`;
     addLog("ben","Keiner online? Nicht mal Jan? Dann zock ich halt alleine …");
-    setTimeout(()=>{st.lockUntil=Date.now()+LOCK_MS;save();addLog("erz","Ben zockt. Und zockt. Und zockt … Die Mission muss warten.",false);lockOn()},2600)};
+    $("#swAlone").onclick=()=>{st.lockUntil=Date.now()+LOCK_MS;save();addLog("erz","Ben zockt ganz alleine. Ohne Jan, ohne Freunde. Die Mission muss warten.",false);lockOn()};
+  };
   $("#swNo").onclick=()=>{closeAll();addLog("ben","Nee. Erst muss ich Jan finden. Zocken kann ich später noch.");toast("Stark! Ben bleibt bei der Mission.")};
   open("sw",true);
 };
@@ -1001,12 +1112,12 @@ const solved=()=>st.pos.every((v,i)=>v===i);
 const mix=()=>{st.pos=[0,1,2,3,4,5,6,7,8];let e=8,last=-1;for(let k=0;k<160||solved();k++){const n=nbrs(e).filter(x=>x!==last);const p=n[Math.floor(Math.random()*n.length)];st.pos[e]=st.pos[p];st.pos[p]=8;last=e;e=p}st.moves=0};
 if(!Array.isArray(st.pos))mix();
 const renderPz=flipNew=>{
-  const found=st.order.slice(0,st.got),newest=flipNew?st.order[st.got-1]:-1;
+  const found=st.order.slice(0,Math.min(st.got,8)),newest=flipNew&&st.got<=8?st.order[st.got-1]:-1;
   $("#pillCount").textContent=st.got+"/8";
   $("#win").hidden=st.mode!=="won";$("#reward").hidden=st.mode==="won";
   const e=st.pos.indexOf(8),mv=nbrs(e);
   $("#pzInfo").textContent=st.mode==="won"?"Das Bild ist komplett!":st.mode==="play"?"Tippe ein Teil neben dem leeren Feld an, um es zu schieben."
-    :st.got<8?`${st.got} von 8 Fragmenten gefunden. Jedes Fragment dreht ein Puzzleteil um.${st.done.kz?" Das Puzzle-Schloss ist schon offen.":""}`
+    :st.got<9?`${st.got} von 8 Fragmenten gefunden. Jedes Fragment dreht ein Puzzleteil um.${st.done.kz?" Das Puzzle-Schloss ist schon offen.":""}`
     :st.done.kz?"Alle 8 Fragmente da und das Schloss ist offen! Jetzt schieb das Bild zusammen.":"Alle 8 Fragmente da! Aber das Puzzle ist noch verschlossen. Das Rätsel im Kinderzimmer öffnet es.";
   $("#pz").innerHTML=st.pos.map((t,i)=>t===8?(st.mode==="won"?`<div class="cell">${tileSvg(8)}</div>`:`<div class="cell empty"></div>`)
     :found.includes(t)||st.mode!=="collect"?`<button class="cell ${st.mode==="play"&&mv.includes(i)?"movable":""} ${t===newest?"flip":""}" data-cell="${i}" aria-label="Teil">${tileSvg(t)}</button>`
@@ -1021,7 +1132,7 @@ $("#pzBtns").addEventListener("click",ev=>{const b=ev.target.closest("button");i
 /* ================= Ende ================= */
 const ending=()=>{
   if(st.ending)return;st.ending=true;save();closeAll();
-  const L=[["ben","Moment mal … die ganzen Aufgaben haben ja eigentlich Spaß gemacht."],["ben","Ich nehm's zurück! Ich wünschte, die Schule und meine Freunde wären wieder da!"],["erz","Ein Windstoß fegt über den Schulhof. Der Nebel löst sich auf. Plötzlich ist alles wieder laut: Kinder, Hunde, Mama-Taxis."],["jan","Ben! Da bist du ja! Wo warst du denn die ganze Zeit? Heute Abend zocken wir zusammen!"],["erz","Ende von Kapitel 1. Zeig Papa deinen Gutschein unter „Fragmente“!"]];
+  const L=[["ben","Moment mal … die ganzen Aufgaben haben ja eigentlich Spaß gemacht."],["ben","Ich nehm's zurück! Ich wünschte, die Schule und meine Freunde wären wieder da!"],["erz","Ein Windstoß fegt über den Schulhof. Der Nebel löst sich auf. Plötzlich ist alles wieder laut: Kinder, Hunde, Mama-Taxis."],["jan","Ben! Da bist du ja! Wo warst du denn die ganze Zeit? Heute Abend zocken wir zusammen!"],["erz","Ben ist überglücklich. Aber in der Innenstadt … ist auch nicht alles normal."],["erz","Ende von Kapitel 1. Zeig Papa dein fertiges Bild!"]];
   st.loc="school";locScene();fog(.98);setTimeout(()=>fog(0),1500);
   L.forEach((l,i)=>setTimeout(()=>{addLog(l[0],l[1]);if(i===L.length-1){progress();renderChapters()}},900+i*1600));
 };
@@ -1040,6 +1151,7 @@ const papaGo=()=>{if($("#papaIn").value.trim()===PAPA){$("#papaGate").hidden=tru
 $("#papaGo").onclick=papaGo;$("#papaIn").onkeydown=e=>{if(e.key==="Enter")papaGo()};
 $("#enShow").onclick=e=>{st.showEn=!st.showEn;save();e.currentTarget.firstChild.textContent="Englisch-Wörter anzeigen: "+(st.showEn?"an":"aus")};
 $("#unlockNow").onclick=()=>{st.lockUntil=0;save();tick();toast("Sperre aufgehoben")};
+$("#solveNow").onclick=()=>{st.got=8;st.done.kz=true;st.pos=[0,1,2,3,4,5,6,7,8];st.mode="won";save();closeAll();renderPz();toast("Test: Puzzle gelöst");setTimeout(ending,800)};
 $("#demoAll").onclick=()=>{st.got=8;st.done.kz=true;save();renderPz();renderMap();toast("Test: alle Fragmente + Kinderzimmer")};
 $("#skipProlog").onclick=()=>{st.i=S.length-1;st.got=Math.max(st.got,1);st.done.tt=true;save();closeAll();boot();toast("Prolog übersprungen")};
 $("#restart").onclick=()=>{st=fresh();mix();save();closeAll();renderPz();boot();toast("Spiel startet neu")};
